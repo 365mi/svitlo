@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-11-28T12:24:32+02:00",
-  "updated_str": "28.11 12:24",
-  "source_ok": true,
-  "fetch_info": "ua_socks4",
+  "updated_at": "2026-11-28T13:21:11+02:00",
+  "updated_str": "28.11 13:21",
+  "source_ok": false,
+  "fetch_info": "direct:ConnectTimeout, ua_proxies(118):0_ok, gt:408, allorigins:ReadTimeout, codetabs:ReadTimeout",
   "toe_ok": true,
   "toe_info": "cf_worker(1d,12/12q)",
   "last_update_id": 412351423,
@@ -25,7 +25,9 @@
     "27 листопада_on_20:30_30m",
     "vip_759708372_27 листопада_on_20:30_30m",
     "28 листопада_off_06:00_30m",
-    "vip_759708372_28 листопада_off_06:00_30m"
+    "vip_759708372_28 листопада_off_06:00_30m",
+    "28 листопада_off_14:00_1h",
+    "vip_759708372_28 листопада_off_14:00_1h"
   ],
   "days": [
     {
