@@ -3,20 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#000000" id="metaThemeColor" />
   <meta name="monetag" content="b7981e6d39fbf8418ecd653ef26b9815" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Світло УЗ/ТОЕ" />
+  <meta name="apple-mobile-web-app-title" content="Світло ТЕСТ" />
   <link rel="manifest" href="manifest.json" />
-  <title>Світло УЗ / ТОЕ • Графік відключень</title>
+  <title>Світло УЗ / ТОЕ • ТЕСТ</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src='https://libtl.com/sdk.js' data-zone='12348913' data-sdk='show_12348913'></script>
   <style>
 :root{--bg: #000000;--card: #0c0e12;--card-2: #12151c;--border: #1e232d;--text: #f3f4f6;--muted: #8b949e;--green: #22c55e;--green-dark: #15803d;--red: #ef4444;--red-dark: #b91c1c;--amber: #f59e0b;--blue: #38bdf8;}
 *{box-sizing: border-box;margin: 0;padding: 0;-webkit-tap-highlight-color: transparent;}
-body{background: var(--bg);color: var(--text);font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;min-height: 100vh;padding: 7px 11px 12px;display: flex;justify-content: center;}
+body{background: var(--bg);color: var(--text);font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;min-height: 100vh;padding: 7px 11px 12px;display: flex;justify-content: center;transition: background 0.2s ease, color 0.2s ease;}
 .app{width: 100%;max-width: 460px;display: flex;flex-direction: column;gap: 6px;}
+.col-main, .col-side{display: flex;flex-direction: column;gap: 6px;min-width: 0;}
 .header{display: grid;grid-template-columns: 1fr auto 1fr;align-items: center;gap: 6px;padding: 0 2px 1px;}
 .h-left{justify-self: start;min-width: 0;}
 .queue-dropdown{position: relative;display: inline-block;}
@@ -101,6 +102,11 @@ body{background: var(--bg);color: var(--text);font-family: -apple-system, BlinkM
 .half.on-canceled{background: repeating-linear-gradient( -45deg, #16a34a, #16a34a 5px, #0d5c2b 5px, #0d5c2b 10px );}
 .half.off-added{background: repeating-linear-gradient( -45deg, #dc2626, #dc2626 5px, #7f1d1d 5px, #7f1d1d 10px );}
 .tile-label{position: relative;z-index: 2;display: flex;align-items: center;gap: 3px;font-size: 11.5px;font-weight: 800;color: #ffffff;text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);font-variant-numeric: tabular-nums;}
+.tools-bar{display: grid;grid-template-columns: 0.95fr 1.15fr 0.9fr;gap: 5px;}
+.tool-btn{display: flex;align-items: center;justify-content: center;gap: 4px;padding: 6px 6px;border-radius: 9px;background: #121620;border: 1px solid #242c3d;color: #cbd5e1;font-size: 11px;font-weight: 700;cursor: pointer;white-space: nowrap;}
+.tool-btn:active{transform: scale(0.98);}
+.tool-btn.awake-on{background: rgba(34, 197, 94, 0.16);border-color: rgba(34, 197, 94, 0.48);color: #4ade80;}
+.tool-btn.shared-ok{background: rgba(56, 189, 248, 0.18);border-color: var(--blue);color: #38bdf8;}
 .bot-promo-btn{display: none;align-items: center;justify-content: space-between;gap: 8px;background: rgba(56, 189, 248, 0.09);border: 1px solid rgba(56, 189, 248, 0.32);border-radius: 10px;padding: 6px 10px;text-decoration: none;color: #e0f2fe;font-size: 11.5px;font-weight: 700;}
 .bot-promo-cta{color: var(--blue);font-weight: 800;white-space: nowrap;}
 .ad-wrapper{width: 100%;display: none;flex-direction: column;gap: 5px;}
@@ -180,6 +186,11 @@ body{background: var(--bg);color: var(--text);font-family: -apple-system, BlinkM
 .adm-btn.secondary{background: #1c2230;border: 1px solid #2e374b;}
 .adm-btn.danger{background: rgba(239, 68, 68, 0.2);border: 1px solid rgba(239, 68, 68, 0.45);color: #f87171;padding: 3px 7px;font-size: 10.5px;}
 .adm-toggle-row{display: flex;align-items: center;justify-content: space-between;font-size: 12px;font-weight: 600;color: #e2e8f0;}
+.adm-filter-bar{display:flex;gap:5px;flex-wrap:wrap;}
+.adm-fchip{background:#0d1017;border:1px solid #252c3d;color:#94a3b8;border-radius:999px;padding:3.5px 9px;font-size:11px;font-weight:700;cursor:pointer;}
+.adm-fchip.active{background:rgba(56,189,248,0.18);border-color:var(--blue);color:#fff;}
+.adm-num-tag{display:inline-block;background:#1a202c;border:1px solid #2d3748;color:#cbd5e1;font-size:10px;font-weight:800;padding:0.5px 5px;border-radius:5px;margin-right:4px;font-variant-numeric:tabular-nums;}
+.adm-actions-col{display:flex;align-items:center;gap:4px;flex-shrink:0;}
 .adm-user-item{display: flex;align-items: center;justify-content: space-between;gap: 6px;padding: 6px 0;border-bottom: 1px solid #191e29;font-size: 11.5px;}
 .adm-user-item:last-child{border-bottom: none;}
 .adm-user-meta{font-size: 10px;color: var(--muted);line-height: 1.35;}
@@ -204,9 +215,13 @@ body{background: var(--bg);color: var(--text);font-family: -apple-system, BlinkM
 .pay-cta-link.blue{background: #38bdf8;color: #082f49;}
 .pay-note{font-size: 11px;color: var(--muted);line-height: 1.4;}
 .provider-bar{display: grid;grid-template-columns: 1fr 1fr;gap: 5px;background: #0b0e14;border: 1px solid #1f2634;border-radius: 11px;padding: 3.5px;}
-.prov-tab{border: 1px solid transparent;background: transparent;color: #94a3b8;border-radius: 8px;padding: 5.5px 6px;font-size: 11.5px;font-weight: 800;cursor: pointer;white-space: nowrap;text-align: center;transition: background 0.15s ease, color 0.15s ease;}
-.prov-tab.active.uz{background: rgba(34, 197, 94, 0.15);border-color: rgba(34, 197, 94, 0.42);color: #4ade80;}
-.prov-tab.active.toe{background: rgba(56, 189, 248, 0.16);border-color: rgba(56, 189, 248, 0.45);color: #38bdf8;}
+.prov-tab{position: relative;overflow: hidden;border: 1px solid #1e2533;background: #0e121a;color: #94a3b8;border-radius: 8px;padding: 5.5px 6px;font-size: 11.5px;font-weight: 800;cursor: pointer;white-space: nowrap;text-align: center;transition: border-color 0.15s ease, color 0.15s ease;}
+.prov-bat-fill{position: absolute;top: 0;bottom: 0;left: 0;width: 0%;z-index: 1;pointer-events: none;transition: width 0.5s ease, background 0.3s ease;}
+.prov-bat-fill.on{background: rgba(34, 197, 94, 0.26);}
+.prov-bat-fill.off{background: rgba(239, 68, 68, 0.28);}
+.prov-tab-lbl{position: relative;z-index: 2;}
+.prov-tab.active.uz{border-color: rgba(34, 197, 94, 0.72);color: #ffffff;box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.25);}
+.prov-tab.active.toe{border-color: rgba(56, 189, 248, 0.78);color: #ffffff;box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.25);}
 .weather-bar{background: var(--card);border: 1px solid var(--border);border-radius: 11px;padding: 5.5px 10px;display: flex;align-items: center;justify-content: space-between;gap: 8px;cursor: pointer;}
 .weather-bar:active{border-color: rgba(56, 189, 248, 0.5);background: #11151e;}
 .w-left{display: flex;align-items: center;gap: 7px;min-width: 0;}
@@ -218,6 +233,50 @@ body{background: var(--bg);color: var(--text);font-family: -apple-system, BlinkM
 .w-preset-chip{background: #141821;border: 1px solid #262e3d;color: #e2e8f0;border-radius: 8px;padding: 5px 9px;font-size: 11.5px;font-weight: 700;cursor: pointer;}
 .w-preset-chip.active{background: rgba(56, 189, 248, 0.18);border-color: var(--blue);color: #ffffff;}
 .w-forecast-row{display: grid;grid-template-columns: 1.2fr 0.6fr 1fr;align-items: center;background: #11141b;border: 1px solid #1c222e;border-radius: 8px;padding: 6px 9px;font-size: 11.5px;}
+
+/* Світла тема (День) */
+body.light-theme{--bg: #f1f5f9;--card: #ffffff;--card-2: #f8fafc;--border: #cbd5e1;--text: #0f172a;--muted: #475569;--blue: #0284c7;--green: #16a34a;--red: #dc2626;}
+body.light-theme .queue-select-btn, body.light-theme .date-pill, body.light-theme .all-queues-btn{background: #ffffff;border-color: #cbd5e1;color: #0f172a;}
+body.light-theme .queue-select-lbl, body.light-theme .live-clock, body.light-theme .cd-remaining, body.light-theme .w-temp, body.light-theme .modal-title, body.light-theme .q-name, body.light-theme .hist-sum-date, body.light-theme .hist-other-q, body.light-theme .adm-kpi-val, body.light-theme .adm-card-title, body.light-theme .pay-card-num{color: #0f172a;}
+body.light-theme .queue-menu{background: #ffffff;border-color: #cbd5e1;box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15);}
+body.light-theme .queue-opt{color: #1e293b;}
+body.light-theme .queue-opt:hover{background: #f1f5f9;}
+body.light-theme .hero-card.state-on{background: linear-gradient(180deg, rgba(34, 197, 94, 0.12) 0%, #ffffff 100%);}
+body.light-theme .hero-card.state-off{background: linear-gradient(180deg, rgba(239, 68, 68, 0.12) 0%, #ffffff 100%);}
+body.light-theme .cd-col-left, body.light-theme .ranges-two-cols, body.light-theme .r-col-right{border-color: #e2e8f0;}
+body.light-theme .cd-duration{color: #334155;}
+body.light-theme .r-item{background: #f1f5f9;border-color: #cbd5e1;color: #1e293b;}
+body.light-theme .r-item.active-now{background: rgba(239, 68, 68, 0.2);color: #991b1b;}
+body.light-theme .r-item.next-up{background: rgba(239, 68, 68, 0.1);color: #b91c1c;}
+body.light-theme .uz-link, body.light-theme .w-city-btn{background: #e0f2fe;border-color: #bae6fd;color: #0369a1;}
+body.light-theme .provider-bar{background: #e2e8f0;border-color: #cbd5e1;}
+body.light-theme .prov-tab{background: #ffffff;border-color: #cbd5e1;color: #475569;}
+body.light-theme .prov-tab.active.uz, body.light-theme .prov-tab.active.toe{color: #0f172a;}
+body.light-theme .prov-bat-fill.on{background: rgba(34, 197, 94, 0.32);}
+body.light-theme .prov-bat-fill.off{background: rgba(239, 68, 68, 0.30);}
+body.light-theme .hour-tile.current{border: 2px solid #0f172a;box-shadow: 0 0 8px rgba(15, 23, 42, 0.35);}
+body.light-theme .tool-btn{background: #ffffff;border-color: #cbd5e1;color: #1e293b;}
+body.light-theme .bot-promo-btn{background: #e0f2fe;border-color: #7dd3fc;color: #0c4a6e;}
+body.light-theme .ad-banner-slot{background: linear-gradient(90deg, #f8fafc 0%, #e2e8f0 100%);border-color: #cbd5e1;color: #0f172a;}
+body.light-theme .ad-bottom-box{background: #f8fafc;border-color: #cbd5e1;}
+body.light-theme .modal-overlay{background: rgba(15, 23, 42, 0.6);}
+body.light-theme .modal-box{background: #ffffff;border-color: #cbd5e1;}
+body.light-theme .modal-header{background: #f8fafc;border-color: #e2e8f0;}
+body.light-theme .modal-close{background: #e2e8f0;border-color: #cbd5e1;color: #0f172a;}
+body.light-theme .q-row, body.light-theme .hist-summary-card, body.light-theme .hist-other-item, body.light-theme .adm-kpi, body.light-theme .adm-card, body.light-theme .w-forecast-row{background: #f8fafc;border-color: #cbd5e1;}
+body.light-theme .hist-day-chip, body.light-theme .w-preset-chip, body.light-theme .amt-chip, body.light-theme .adm-pill-stat, body.light-theme .adm-fchip{background: #f1f5f9;border-color: #cbd5e1;color: #1e293b;}
+body.light-theme .adm-input, body.light-theme .pay-card-box{background: #ffffff;border-color: #cbd5e1;color: #0f172a;}
+body.light-theme .adm-toggle-row{color: #1e293b;}
+body.light-theme .adm-btn.secondary, body.light-theme .pay-copy-btn{background: #e2e8f0;border-color: #cbd5e1;color: #0f172a;}
+
+/* Альбомний режим (телефон боком 24/7) */
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 520px) {
+  body{padding: 6px 12px;}
+  .app{max-width: 880px;display: grid;grid-template-columns: 1fr 1fr;gap: 8px;align-items: start;}
+  .header{grid-column: 1 / -1;}
+  .hour-tile{height: 31px;}
+  .tile-label{font-size: 12.5px;}
+}
 </style>
 </head>
 <body>
@@ -252,6 +311,7 @@ body{background: var(--bg);color: var(--text);font-family: -apple-system, BlinkM
 </button>
 </div>
 </header>
+<div class="col-main">
 <div class="weather-bar" id="weatherBar" role="button" aria-label="Погода та вибір міста">
 <div class="w-left">
 <span class="w-icon" id="wIcon">🌤</span>
@@ -264,8 +324,14 @@ body{background: var(--bg);color: var(--text);font-family: -apple-system, BlinkM
 </span>
 </div>
 <div class="provider-bar" id="providerBar">
-<button class="prov-tab active uz" id="provTabUz" type="button">⚡ УЗ (Залізниця)</button>
-<button class="prov-tab" id="provTabToe" type="button">🏙 ТОЕ (Область / Місто)</button>
+<button class="prov-tab active uz" id="provTabUz" type="button">
+<span class="prov-bat-fill" id="provBatUz"></span>
+<span class="prov-tab-lbl">⚡ УЗ (Залізниця)</span>
+</button>
+<button class="prov-tab" id="provTabToe" type="button">
+<span class="prov-bat-fill" id="provBatToe"></span>
+<span class="prov-tab-lbl">🏙 ТОЕ (Область / Місто)</span>
+</button>
 </div>
 <section class="hero-card state-on" id="heroCard">
 <div class="state-badge">
@@ -316,14 +382,21 @@ body{background: var(--bg);color: var(--text);font-family: -apple-system, BlinkM
 <div class="stat-val r" id="offTotalText">0 год</div>
 </div>
 </section>
+</div>
+<div class="col-side">
 <section class="grid-card">
 <div class="hours-grid" id="hoursGrid"></div>
 </section>
+<div class="tools-bar">
+<button class="tool-btn" id="themeToggleBtn" type="button">☀️ День</button>
+<button class="tool-btn" id="wakeLockBtn" type="button">🖥 Екран 24/7: ВИМК</button>
+<button class="tool-btn" id="shareScheduleBtn" type="button">📤 Поділитися</button>
+</div>
 <div class="support-bar">
 <button class="sup-btn vip" id="openVipModalBtn" type="button">⭐ Без реклами + Бот • 30₴</button>
 <button class="sup-btn donate" id="openDonateModalBtn" type="button">☕ На каву / Розвиток</button>
 </div>
-<a class="bot-promo-btn" id="botPromoBtn" href="https://t.me/svitlo_uz_bot" target="_blank" rel="noopener">
+<a class="bot-promo-btn" id="botPromoBtn" href="https://t.me/svitlo_te_61_bot" target="_blank" rel="noopener">
 <span>🔔 Сповіщення про відключення у Telegram</span>
 <span class="bot-promo-cta">Відкрити бот ↗</span>
 </a>
@@ -345,8 +418,9 @@ body{background: var(--bg);color: var(--text);font-family: -apple-system, BlinkM
 </footer>
 <div class="ad-bottom-box" id="adBottomSlot" style="display:none;">
 <a href="https://t.me/svitlo_uz" target="_blank" rel="noopener" style="color:#94a3b8; text-decoration:none; font-weight:700;">
-📢 Розміщення реклами у Світло УЗ • @svitlo_uz
+📢 Розміщення реклами у Світло УЗ/ТОЕ • @svitlo_uz
 </a>
+</div>
 </div>
 </div>
 <div class="modal-overlay" id="queuesModal">
@@ -377,7 +451,7 @@ body{background: var(--bg);color: var(--text);font-family: -apple-system, BlinkM
 <div class="modal-box">
 <div class="modal-header">
 <div>
-<div class="modal-title">👑 Адмін-панель • Світло УЗ</div>
+<div class="modal-title">👑 Адмін-панель • Світло ТЕСТ</div>
 <div class="modal-sub" id="adminModalSub">Живий онлайн, міста, перегляди та реклама</div>
 </div>
 <button class="modal-close" id="adminCloseBtn" aria-label="Закрити">✕</button>
@@ -436,20 +510,28 @@ body{background: var(--bg);color: var(--text);font-family: -apple-system, BlinkM
 </div>
 <div class="adm-card">
 <div class="adm-card-title">
-<span>⭐ VIP на 30 днів (по ID користувача)</span>
+<span>🌍 Відвідувачі (<span id="admUsersShownCount">0</span>)</span>
+<button class="adm-btn secondary" id="admRefreshStatsBtn" style="padding:3px 8px; font-size:10.5px;">Оновити</button>
 </div>
-<div class="adm-row">
-<input class="adm-input" id="admVipInput" placeholder="Введіть ID (напр. 549556547)..." />
-<button class="adm-btn" id="admAddVipBtn">+30 днів</button>
+<div class="adm-filter-bar" id="admFilterBar">
+<button class="adm-fchip active" type="button" data-filter="all">Усі</button>
+<button class="adm-fchip" type="button" data-filter="signed">🏷 Підписані</button>
+<button class="adm-fchip" type="button" data-filter="online">🟢 Онлайн</button>
 </div>
-<div class="vip-chips" id="admVipList"></div>
+<div id="admUsersList" style="max-height:260px; overflow-y:auto;"></div>
 </div>
 <div class="adm-card">
 <div class="adm-card-title">
-<span>🌍 Останні відвідувачі (місто, пристрій, черга)</span>
-<button class="adm-btn secondary" id="admRefreshStatsBtn" style="padding:3px 8px; font-size:10.5px;">Оновити</button>
+<span>⭐ VIP на 30 днів (<span id="admVipCount">0</span>)</span>
+<button class="adm-btn secondary" id="admToggleVipBtn" type="button" style="padding:2px 8px; font-size:10.5px;">Згорнути</button>
 </div>
-<div id="admUsersList" style="max-height:220px; overflow-y:auto;"></div>
+<div id="admVipBody" style="display:flex; flex-direction:column; gap:7px;">
+<div class="adm-row">
+<input class="adm-input" id="admVipInput" placeholder="Введіть ID (напр. 549556547)..." />
+<button class="adm-btn" id="admAddVipBtn">+30д</button>
+</div>
+<div class="vip-chips" id="admVipList" style="max-height:110px; overflow-y:auto;"></div>
+</div>
 </div>
 </div>
 </div>
@@ -470,10 +552,10 @@ body{background: var(--bg);color: var(--text);font-family: -apple-system, BlinkM
 <div class="adm-card">
 <div style="font-size:12px; font-weight:700; color:#f3f4f6;">Що входить у підписку (30 грн / 30 днів):</div>
 <div class="pay-note">
-• Повне відключення всієї реклами на 30 днів<br>
-• Сповіщення в бот за 30 хв до можливого відключення та увімкнення світла (для вашої черги)<br>
-• Сповіщення при змінах у графіку вашої черги<br>
-• Ваша черга: <b style="color:#4ade80;" id="vipUserQueueDisplay">6(1)</b> • ID: <b style="color:#38bdf8;" id="vipUserIdDisplay">—</b>
+- Повне відключення всієї реклами на 30 днів<br>
+- Сповіщення в бот за 30 хв до можливого відключення та увімкнення світла (для вашої черги)<br>
+- Сповіщення при змінах у графіку вашої черги<br>
+- Ваша черга: <b style="color:#4ade80;" id="vipUserQueueDisplay">6(1)</b> • ID: <b style="color:#38bdf8;" id="vipUserIdDisplay">—</b>
 </div>
 </div>
 <div class="pay-card-box">
@@ -495,7 +577,7 @@ body{background: var(--bg);color: var(--text);font-family: -apple-system, BlinkM
 <div class="modal-header">
 <div>
 <div class="modal-title">☕ Подяка автору та розвиток</div>
-<div class="modal-sub">Підтримайте проєкт «Світло УЗ»</div>
+<div class="modal-sub">Підтримайте проєкт «Світло УЗ/ТОЕ»</div>
 </div>
 <button class="modal-close" id="donateCloseBtn" aria-label="Закрити">✕</button>
 </div>
@@ -575,12 +657,15 @@ return activeProvider === "toe" ? TOE_QUEUES : UZ_QUEUES;
 function getCurrentQueue() {
 return activeProvider === "toe" ? selectedToeQueue : selectedUzQueue;
 }
-function getActiveDaysArray() {
-if (activeProvider === "toe") {
+function getUzDaysArray() {
+return appData && Array.isArray(appData.days) ? appData.days : [];
+}
+function getToeDaysArray() {
 if (Array.isArray(liveToeDays) && liveToeDays.length > 0) return liveToeDays;
 return appData && Array.isArray(appData.toe_days) ? appData.toe_days : [];
 }
-return appData && Array.isArray(appData.days) ? appData.days : [];
+function getActiveDaysArray() {
+return activeProvider === "toe" ? getToeDaysArray() : getUzDaysArray();
 }
 let lastRenderedMinuteKey = "";
 let lastAutoReloadTs = Date.now();
@@ -596,12 +681,19 @@ let isAdminUser = false;
 let previewAsRegular = false;
 let remoteConfig = {
 vip: {},
+notes: {},
 banner: {
 enabled: true,
 text: "Місце для вашої реклами у Тернополі",
 url: "https://t.me/svitlo_uz"
 }
 };
+let admFilterMode = "all";
+let admCachedUsers = [];
+let admCachedPresence = {};
+function escHtml(s) {
+return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
 function detectDeviceAndBrowser() {
 const ua = navigator.userAgent || "";
 let os = "ПК";
@@ -656,8 +748,8 @@ const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) {
 tg.ready();
 tg.expand();
-if (tg.setHeaderColor) tg.setHeaderColor("#000000");
-if (tg.setBackgroundColor) tg.setBackgroundColor("#000000");
+if (tg.setHeaderColor) tg.setHeaderColor(document.body.classList.contains("light-theme") ? "#f1f5f9" : "#000000");
+if (tg.setBackgroundColor) tg.setBackgroundColor(document.body.classList.contains("light-theme") ? "#f1f5f9" : "#000000");
 }
 const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
 if (tgUser && tgUser.id) {
@@ -674,7 +766,7 @@ localStorage.setItem("svitlo_admin_unlocked", ADMIN_ID);
 }
 const promoBtn = document.getElementById("botPromoBtn");
 promoBtn.href = "https://365mi.github.io/svitlo/test.html";
-promoBtn.innerHTML = '<span>🌐 Веб-версія у браузері (для закладки)</span><span class="bot-promo-cta">Відкрити ↗</span>';
+promoBtn.innerHTML = '<span>🌐 Веб-версія ТЕСТ у браузері</span><span class="bot-promo-cta">Відкрити ↗</span>';
 promoBtn.style.display = "flex";
 promoBtn.addEventListener("click", (e) => {
 if (tg && typeof tg.openLink === "function") {
@@ -782,6 +874,71 @@ start = null;
 }
 }
 return list;
+}
+/* Шкала-батарейка 100% -> 0% для поточного інтервалу */
+function calcProviderBattery(daysArr, queueName, k) {
+if (!Array.isArray(daysArr) || daysArr.length === 0) return null;
+const todayIdx = daysArr.findIndex((d) => d.date === k.dateLabel);
+if (todayIdx === -1) return null;
+const allSlots = [];
+let offsetSlots = 0;
+if (todayIdx > 0) {
+const prevQ = daysArr[todayIdx - 1].queues && daysArr[todayIdx - 1].queues[queueName];
+if (prevQ && Array.isArray(prevQ.current) && prevQ.current.length === 48) {
+allSlots.push(...prevQ.current);
+offsetSlots = 48;
+}
+}
+for (let d = todayIdx; d < daysArr.length; d++) {
+const dq = daysArr[d].queues && daysArr[d].queues[queueName];
+if (dq && Array.isArray(dq.current) && dq.current.length === 48) {
+allSlots.push(...dq.current);
+}
+}
+const curSlot = offsetSlots + Math.min(47, Math.floor(k.totalMins / 30));
+if (curSlot >= allSlots.length) return null;
+const curState = allSlots[curSlot];
+let startSlot = curSlot;
+while (startSlot > 0 && allSlots[startSlot - 1] === curState) {
+startSlot--;
+}
+let endSlot = curSlot + 1;
+while (endSlot < allSlots.length && allSlots[endSlot] === curState) {
+endSlot++;
+}
+const startMins = startSlot * 30;
+const endMins = endSlot * 30;
+const curMins = offsetSlots * 30 + k.totalMins;
+const totalPhaseMins = Math.max(30, endMins - startMins);
+const remMins = Math.max(0, endMins - curMins);
+const pct = remMins <= 0 ? 0 : Math.max(3, Math.min(100, (remMins / totalPhaseMins) * 100));
+return {
+isOff: curState === 1,
+pct: Math.round(pct * 10) / 10
+};
+}
+function updateProviderBatteries() {
+const k = getKyivNow();
+const uzBat = calcProviderBattery(getUzDaysArray(), selectedUzQueue, k);
+const toeBat = calcProviderBattery(getToeDaysArray(), selectedToeQueue, k);
+const elUz = document.getElementById("provBatUz");
+const elToe = document.getElementById("provBatToe");
+if (elUz) {
+if (uzBat) {
+elUz.className = `prov-bat-fill ${uzBat.isOff ? "off" : "on"}`;
+elUz.style.width = `${uzBat.pct}%`;
+} else {
+elUz.style.width = "0%";
+}
+}
+if (elToe) {
+if (toeBat) {
+elToe.className = `prov-bat-fill ${toeBat.isOff ? "off" : "on"}`;
+elToe.style.width = `${toeBat.pct}%`;
+} else {
+elToe.style.width = "0%";
+}
+}
 }
 /* Firebase Sync & Analytics */
 async function fbGet(path) {
@@ -911,15 +1068,27 @@ try {
 const cfg = await fbGet("config");
 if (cfg) {
 remoteConfig.vip = cfg.vip || {};
+remoteConfig.notes = cfg.notes || {};
 if (cfg.banner) remoteConfig.banner = cfg.banner;
 }
 } catch (e) {}
 applyAdVisibility();
 try {
-const curViews = (await fbGet(`views/${k.isoDay}`)) || 0;
+const [curViewsRaw, existingUser] = await Promise.all([
+fbGet(`views/${k.isoDay}`),
+fbGet(`users/${currentUser.id}`)
+]);
+const curViews = curViewsRaw || 0;
 await fbPut(`views/${k.isoDay}`, Number(curViews) + 1);
+let userNum = existingUser && typeof existingUser.num === "number" ? existingUser.num : null;
+if (!userNum) {
+const allUsers = await fbGet("users");
+const maxNum = allUsers ? Object.values(allUsers).reduce((m, x) => Math.max(m, Number(x && x.num) || 0), 0) : 0;
+userNum = maxNum + 1;
+}
 await fbPatch(`users/${currentUser.id}`, {
 id: currentUser.id,
+num: userNum,
 name: currentUser.name,
 username: currentUser.username,
 source: currentUser.source,
@@ -957,6 +1126,78 @@ queue: getCurrentQueue()
 });
 } catch (e) {}
 }
+function renderAdminUsersList() {
+const listEl = document.getElementById("admUsersList");
+const shownEl = document.getElementById("admUsersShownCount");
+if (!listEl) return;
+const now = Date.now();
+const filtered = admCachedUsers.filter((u) => {
+const note = remoteConfig.notes && remoteConfig.notes[u.id];
+const isOn = Boolean(admCachedPresence && admCachedPresence[u.id] && (now - admCachedPresence[u.id].ts < 55000));
+if (admFilterMode === "signed") return Boolean(note);
+if (admFilterMode === "online") return isOn;
+return true;
+});
+if (shownEl) shownEl.textContent = filtered.length;
+if (filtered.length === 0) {
+listEl.innerHTML = `<div class="adm-user-meta" style="padding:6px 0;">За цим фільтром нікого немає</div>`;
+return;
+}
+listEl.innerHTML = filtered.slice(0, 80).map((u) => {
+const isTg = u.source === "telegram";
+const badge = isTg
+? `<span class="adm-src-badge tg">TG</span>`
+: `<span class="adm-src-badge web">WEB</span>`;
+const isOn = Boolean(admCachedPresence && admCachedPresence[u.id] && (now - admCachedPresence[u.id].ts < 55000));
+const onDot = isOn ? `<span style="color:#22c55e; margin-right:3px;">●</span>` : "";
+const note = remoteConfig.notes && remoteConfig.notes[u.id];
+const titleHtml = note
+? `<span style="color:#fbbf24;">🏷 ${escHtml(note)}</span> <span style="color:var(--blue); font-size:10.5px;">${escHtml(u.username || "")}</span>`
+: `${escHtml(u.name || "Відвідувач")} <span style="color:var(--blue)">${escHtml(u.username || "")}</span>`;
+const vipInfo = getVipEntryInfo(remoteConfig.vip && remoteConfig.vip[u.id]);
+const vipBtn = vipInfo.active
+? `<button class="adm-btn secondary" style="padding:3px 6px; font-size:10px; color:#4ade80;" onclick="quickAddVip('${u.id}')">+30д</button>`
+: `<button class="adm-btn secondary" style="padding:3px 6px; font-size:10px;" onclick="quickAddVip('${u.id}')">+VIP</button>`;
+return `
+<div class="adm-user-item">
+<div style="min-width:0; flex:1;">
+<div style="font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+${onDot}<span class="adm-num-tag">#${u.num || "?"}</span>${titleHtml} ${badge}
+</div>
+<div class="adm-user-meta" style="margin-top:2px;">
+📍 ${escHtml(u.city || "Україна")} • ⚡ УЗ ${escHtml(u.queue || "6(1)")} / ТОЕ ${escHtml(u.toe_queue || "4.1")}
+</div>
+<div class="adm-user-meta">
+ID: <b style="color:#cbd5e1;">${escHtml(u.id)}</b> • 📱 ${escHtml(u.device || "")} • 🕒 ${escHtml(u.last_seen_str || "")}
+</div>
+</div>
+<div class="adm-actions-col">
+<button class="adm-btn secondary" style="padding:3px 6px; font-size:10.5px;" onclick="editUserNote('${u.id}')" title="Підписати">✏️</button>
+${vipBtn}
+</div>
+</div>
+`;
+}).join("");
+}
+window.editUserNote = async function(id) {
+if (!id) return;
+const curNote = (remoteConfig.notes && remoteConfig.notes[id]) || "";
+const u = admCachedUsers.find((x) => x.id === id);
+const numLbl = u && u.num ? `#${u.num}` : id;
+const res = prompt(`Підпис для ${numLbl} (залиште порожнім, щоб прибрати):`, curNote);
+if (res === null) return;
+const clean = res.trim().slice(0, 32);
+if (!remoteConfig.notes) remoteConfig.notes = {};
+if (clean) {
+remoteConfig.notes[id] = clean;
+await fbPut(`config/notes/${id}`, clean);
+} else {
+delete remoteConfig.notes[id];
+await fbPut(`config/notes/${id}`, null);
+}
+renderAdminUsersList();
+renderVipChips();
+};
 async function loadAdminDashboard() {
 if (!isAdminUser) return;
 const k = getKyivNow();
@@ -964,21 +1205,30 @@ document.getElementById("admPreviewAdCheck").checked = previewAsRegular;
 document.getElementById("admBannerEnabled").checked = remoteConfig.banner.enabled !== false;
 document.getElementById("admBannerText").value = remoteConfig.banner.text || "";
 document.getElementById("admBannerUrl").value = remoteConfig.banner.url || "";
-renderVipChips();
 try {
-const [presenceMap, todayMap, usersMap, viewsToday, botSubsMap] = await Promise.all([
+const [presenceMap, todayMap, usersMap, viewsToday, botSubsMap, notesMap] = await Promise.all([
 fbGet("presence"),
 fbGet(`daily/${k.isoDay}`),
 fbGet("users"),
 fbGet(`views/${k.isoDay}`),
-fbGet("bot_subscribers")
+fbGet("bot_subscribers"),
+fbGet("config/notes")
 ]);
+if (notesMap && typeof notesMap === "object") remoteConfig.notes = notesMap;
 const now = Date.now();
+admCachedPresence = presenceMap || {};
 const onlineCount = presenceMap
 ? Object.values(presenceMap).filter((x) => x && now - x.ts < 55000).length
 : 0;
 const todayList = todayMap ? Object.values(todayMap) : [];
 const usersArr = usersMap ? Object.values(usersMap) : [];
+let maxNum = usersArr.reduce((m, u) => Math.max(m, Number(u && u.num) || 0), 0);
+const unnumbered = usersArr.filter((u) => u && typeof u.num !== "number").sort((a, b) => (a.last_seen || 0) - (b.last_seen || 0));
+unnumbered.forEach((u) => {
+maxNum++;
+u.num = maxNum;
+fbPatch(`users/${u.id}`, { num: maxNum }).catch(() => {});
+});
 const botSubsCount = botSubsMap ? Object.keys(botSubsMap).length : 0;
 const tgToday = todayList.filter((x) => x && x.source === "telegram").length;
 const webToday = todayList.filter((x) => x && x.source !== "telegram").length;
@@ -990,43 +1240,17 @@ document.getElementById("admTgCount").textContent = tgToday;
 document.getElementById("admWebCount").textContent = webToday;
 document.getElementById("admBotSubsCount").textContent = botSubsCount;
 usersArr.sort((a, b) => (b.last_seen || 0) - (a.last_seen || 0));
-const listEl = document.getElementById("admUsersList");
-if (usersArr.length === 0) {
-listEl.innerHTML = `<div class="adm-user-meta">Поки немає записів</div>`;
-} else {
-listEl.innerHTML = usersArr.slice(0, 50).map((u) => {
-const isTg = u.source === "telegram";
-const badge = isTg
-? `<span class="adm-src-badge tg">TG</span>`
-: `<span class="adm-src-badge web">WEB</span>`;
-const vipInfo = getVipEntryInfo(remoteConfig.vip && remoteConfig.vip[u.id]);
-const vipBtn = vipInfo.active
-? `<button class="adm-btn secondary" style="padding:3px 7px; font-size:10px; color:#4ade80;" onclick="quickAddVip('${u.id}')">+30д ще</button>`
-: `<button class="adm-btn secondary" style="padding:3px 7px; font-size:10px;" onclick="quickAddVip('${u.id}')">+30д VIP</button>`;
-return `
-<div class="adm-user-item">
-<div>
-<div style="font-weight:700; color:#fff;">
-${u.name || "Відвідувач"} <span style="color:var(--blue)">${u.username || ""}</span> ${badge}
-</div>
-<div class="adm-user-meta">
-📍 ${u.city || "Україна"} • ⚡ ${u.queue || "6(1)"} • 📱 ${u.device || ""}
-</div>
-<div class="adm-user-meta">
-ID: ${u.id} • 🕒 ${u.last_seen_str || ""}
-</div>
-</div>
-${vipBtn}
-</div>
-`;
-}).join("");
-}
+admCachedUsers = usersArr;
+renderVipChips();
+renderAdminUsersList();
 } catch (e) {}
 }
 function renderVipChips() {
 const box = document.getElementById("admVipList");
+const cntEl = document.getElementById("admVipCount");
 const allIds = Object.keys(remoteConfig.vip || {});
 const activeIds = allIds.filter((id) => getVipEntryInfo(remoteConfig.vip[id]).active);
+if (cntEl) cntEl.textContent = activeIds.length;
 allIds.forEach((id) => {
 if (!getVipEntryInfo(remoteConfig.vip[id]).active) {
 delete remoteConfig.vip[id];
@@ -1034,14 +1258,16 @@ fbPut(`config/vip/${id}`, null).catch(() => {});
 }
 });
 if (activeIds.length === 0) {
-box.innerHTML = `<span class="adm-user-meta">Активних VIP поки немає (твій ID вже без реклами)</span>`;
+box.innerHTML = `<span class="adm-user-meta">Активних VIP поки немає</span>`;
 return;
 }
 box.innerHTML = activeIds.map((id) => {
 const info = getVipEntryInfo(remoteConfig.vip[id]);
+const note = remoteConfig.notes && remoteConfig.notes[id];
+const label = note ? `🏷 ${escHtml(note)} (${id})` : id;
 return `
 <span class="vip-chip">
-<span>${id} • ${info.label}</span>
+<span>${label} • ${info.label}</span>
 <button class="adm-btn secondary" style="padding:2px 6px; font-size:10px;" onclick="quickAddVip('${id}')" title="Продовжити на 30 днів">+30д</button>
 <button class="adm-btn danger" onclick="removeVip('${id}')">✕</button>
 </span>
@@ -1063,12 +1289,14 @@ until_str: `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}`
 remoteConfig.vip[id] = entry;
 await fbPut(`config/vip/${id}`, entry);
 renderVipChips();
+renderAdminUsersList();
 applyAdVisibility();
 };
 window.removeVip = async function(id) {
 delete remoteConfig.vip[id];
 await fbPut(`config/vip/${id}`, null);
 renderVipChips();
+renderAdminUsersList();
 applyAdVisibility();
 };
 function updateProviderTabsUI() {
@@ -1182,6 +1410,7 @@ renderAllQueuesModal();
 }
 }
 function render() {
+updateProviderBatteries();
 const daysArr = getActiveDaysArray();
 const curQ = getCurrentQueue();
 const srcLink = document.getElementById("sourceExtLink");
@@ -1661,7 +1890,6 @@ function parseClientToePayload(payload, existingDays = []) {
       return d;
     });
 }
-
 function getToeDateParams() {
   const k = getKyivNow();
   const baseUtc = Date.UTC(k.year, k.month - 1, k.day);
@@ -1673,12 +1901,12 @@ function getToeDateParams() {
     before: `${fmt(dNext)}T00:00:00+00:00`
   };
 }
-
 async function tryDirectToeFetch() {
   try {
     const fbCache = await fbGet("toe_cache");
     if (fbCache && Array.isArray(fbCache.days) && fbCache.days.length > 0 && !liveToeDays) {
       liveToeDays = fbCache.days;
+      updateProviderBatteries();
       if (activeProvider === "toe") {
         ensureSelectedDay();
         render();
@@ -1710,6 +1938,7 @@ async function tryDirectToeFetch() {
       const parsed = parseClientToePayload(combinedMembers, liveToeDays || (appData && appData.toe_days) || []);
       if (parsed.length > 0) {
         liveToeDays = parsed;
+        updateProviderBatteries();
         if (activeProvider === "toe") {
           ensureSelectedDay();
           render();
@@ -1737,7 +1966,10 @@ async function tryDirectToeFetch() {
 async function loadData() {
 lastAutoReloadTs = Date.now();
 try {
-const res = await fetch(`data_test.json?t=${Date.now()}`, { cache: "no-store" });
+let res = await fetch(`data_test.json?t=${Date.now()}`, { cache: "no-store" });
+if (!res.ok) {
+res = await fetch(`data.json?t=${Date.now()}`, { cache: "no-store" });
+}
 if (res.ok) {
 appData = await res.json();
 ensureSelectedDay();
@@ -1757,6 +1989,132 @@ tryDirectToeFetch();
 console.error(e);
 }
 }
+
+/* Тема Ніч / День */
+function applyTheme(theme) {
+const isLight = theme === "light";
+document.body.classList.toggle("light-theme", isLight);
+const btn = document.getElementById("themeToggleBtn");
+if (btn) btn.textContent = isLight ? "🌙 Ніч" : "☀️ День";
+const meta = document.getElementById("metaThemeColor");
+if (meta) meta.setAttribute("content", isLight ? "#f1f5f9" : "#000000");
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) {
+if (tg.setHeaderColor) tg.setHeaderColor(isLight ? "#f1f5f9" : "#000000");
+if (tg.setBackgroundColor) tg.setBackgroundColor(isLight ? "#f1f5f9" : "#000000");
+}
+}
+const savedTheme = localStorage.getItem("svitlo_theme") || "dark";
+applyTheme(savedTheme);
+document.getElementById("themeToggleBtn").addEventListener("click", () => {
+const nextTheme = document.body.classList.contains("light-theme") ? "dark" : "light";
+localStorage.setItem("svitlo_theme", nextTheme);
+applyTheme(nextTheme);
+});
+
+/* Режим Екран 24/7 (Wake Lock) */
+let wakeLockSentinel = null;
+let keepAwakeEnabled = localStorage.getItem("svitlo_keep_awake") === "1";
+function updateWakeLockBtnUI() {
+const btn = document.getElementById("wakeLockBtn");
+if (!btn) return;
+if (keepAwakeEnabled) {
+btn.classList.add("awake-on");
+btn.textContent = "🖥 Екран 24/7: УВІМК";
+} else {
+btn.classList.remove("awake-on");
+btn.textContent = "🖥 Екран 24/7: ВИМК";
+}
+}
+async function requestWakeLock() {
+if (!keepAwakeEnabled) return;
+try {
+if ("wakeLock" in navigator) {
+wakeLockSentinel = await navigator.wakeLock.request("screen");
+wakeLockSentinel.addEventListener("release", () => {
+wakeLockSentinel = null;
+});
+}
+} catch (e) {}
+}
+async function releaseWakeLock() {
+if (wakeLockSentinel) {
+try {
+await wakeLockSentinel.release();
+} catch (e) {}
+wakeLockSentinel = null;
+}
+}
+document.addEventListener("visibilitychange", () => {
+if (document.visibilityState === "visible" && keepAwakeEnabled) {
+requestWakeLock();
+}
+});
+document.getElementById("wakeLockBtn").addEventListener("click", async () => {
+keepAwakeEnabled = !keepAwakeEnabled;
+localStorage.setItem("svitlo_keep_awake", keepAwakeEnabled ? "1" : "0");
+updateWakeLockBtnUI();
+if (keepAwakeEnabled) {
+await requestWakeLock();
+} else {
+await releaseWakeLock();
+}
+});
+updateWakeLockBtnUI();
+if (keepAwakeEnabled) requestWakeLock();
+
+/* Кнопка Поділитися графіком */
+document.getElementById("shareScheduleBtn").addEventListener("click", async function() {
+const daysArr = getActiveDaysArray();
+if (daysArr.length === 0) return;
+ensureSelectedDay();
+const dayObj = daysArr[selectedDayIdx];
+const curQ = getCurrentQueue();
+const provTitle = activeProvider === "toe" ? "ТОЕ (Область / Місто)" : "УЗ (Залізниця)";
+const qData = (dayObj.queues && dayObj.queues[curQ]) || { current: new Array(48).fill(0) };
+const cur = qData.current || new Array(48).fill(0);
+const intervals = slotsToIntervals(cur);
+const offSlots = cur.reduce((a, v) => a + (v === 1 ? 1 : 0), 0);
+const onSlots = 48 - offSlots;
+const onPct = Math.round((onSlots / 48) * 100);
+const rangesText = intervals.length > 0
+? intervals.map((iv) => `• ${iv.label}`).join("\n")
+: "• Відключень не заплановано";
+const shareText =
+`⚡ Графік відключень світла (${provTitle})\n` +
+`📅 ${dayObj.date} • Черга ${curQ}\n\n` +
+`🔴 Відключення:\n${rangesText}\n\n` +
+`💡 Зі світлом: ${formatDuration(onSlots * 30)} (${onPct}%)\n` +
+`🔌 Без світла: ${formatDuration(offSlots * 30)}\n\n` +
+`📲 Дивитись онлайн: https://365mi.github.io/svitlo/`;
+
+if (navigator.share) {
+try {
+await navigator.share({ title: `Світло • Черга ${curQ}`, text: shareText });
+return;
+} catch (e) {
+if (e && e.name === "AbortError") return;
+}
+}
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(shareText).catch(() => {});
+} else {
+const ta = document.createElement("textarea");
+ta.value = shareText;
+document.body.appendChild(ta);
+ta.select();
+document.execCommand("copy");
+document.body.removeChild(ta);
+}
+const orig = this.textContent;
+this.classList.add("shared-ok");
+this.textContent = "✅ Скопійовано!";
+setTimeout(() => {
+this.classList.remove("shared-ok");
+this.textContent = orig;
+}, 2200);
+});
+
 initAccessAndIdentity();
 updateProviderTabsUI();
 renderQueueMenu();
@@ -1846,7 +2204,7 @@ document.getElementById("openVipModalBtn").addEventListener("click", () => {
 document.getElementById("vipUserIdDisplay").textContent = currentUser.id || "—";
 const provLbl = activeProvider === "toe" ? "ТОЕ" : "УЗ";
 document.getElementById("vipUserQueueDisplay").textContent = `${provLbl} ${getCurrentQueue()}`;
-const msg = encodeURIComponent(`Привіт! Оплатив 30 грн за VIP без реклами (30 днів) у Світло УЗ. Мій ID: ${currentUser.id}`);
+const msg = encodeURIComponent(`Привіт! Оплатив 30 грн за VIP без реклами (30 днів) у Світло УЗ/ТОЕ. Мій ID: ${currentUser.id}`);
 document.getElementById("vipConfirmTgLink").href = `https://t.me/svitlo_uz?text=${msg}`;
 updateVipButtonState();
 vipModal.classList.add("open");
@@ -1858,7 +2216,7 @@ const donateModal = document.getElementById("donateModal");
 let selectedDonateAmt = "50 грн";
 function updateDonateLinks() {
 document.getElementById("selectedDonateAmtLbl").textContent = selectedDonateAmt;
-const msg = encodeURIComponent(`Привіт! Дякую за Світло УЗ ⚡ Підтримав проєкт на ${selectedDonateAmt}!`);
+const msg = encodeURIComponent(`Привіт! Дякую за Світло УЗ/ТОЕ ⚡ Підтримав проєкт на ${selectedDonateAmt}!`);
 document.getElementById("donateTgThanksLink").href = `https://t.me/svitlo_uz?text=${msg}`;
 }
 document.getElementById("openDonateModalBtn").addEventListener("click", () => {
@@ -1877,6 +2235,20 @@ updateDonateLinks();
 });
 });
 document.getElementById("admRefreshStatsBtn").addEventListener("click", loadAdminDashboard);
+document.getElementById("admToggleVipBtn").addEventListener("click", function() {
+const body = document.getElementById("admVipBody");
+const hidden = body.style.display === "none";
+body.style.display = hidden ? "flex" : "none";
+this.textContent = hidden ? "Згорнути" : "Розгорнути";
+});
+document.querySelectorAll("#admFilterBar .adm-fchip").forEach((btn) => {
+btn.addEventListener("click", () => {
+document.querySelectorAll("#admFilterBar .adm-fchip").forEach((b) => b.classList.remove("active"));
+btn.classList.add("active");
+admFilterMode = btn.getAttribute("data-filter") || "all";
+renderAdminUsersList();
+});
+});
 updateClockOnly();
 setInterval(updateClockOnly, 1000);
 loadData();
