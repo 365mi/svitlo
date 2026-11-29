@@ -618,7 +618,7 @@ def _send_to_bot(token: str, chat_id: str, text: str, site_url: str, include_bro
         else [{"text": "📊 Відкрити графік", "url": site_url}]
     ]
     if include_browser_btn and is_gh:
-        kb.append([{"text": "🌐 Відкрити сайт у браузері", "url": site_url}])
+        kb.append([{"text": "🌐 Відкрити сайт у браузері", "url": f"{site_url}?uid={chat_id}"}])
 
     payload = {
         "chat_id": chat_id,
