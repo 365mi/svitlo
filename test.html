@@ -329,12 +329,10 @@ body.light-theme .adm-btn.secondary, body.light-theme .pay-copy-btn{background: 
 <div class="provider-bar" id="providerBar">
 <button class="prov-tab active uz" id="provTabUz" type="button">
 <span class="prov-bat-fill" id="provBatUz"></span>
-<span class="prov-ticks" id="provTicksUz"></span>
 <span class="prov-tab-lbl"><span>⚡ УЗ (Залізниця)</span><span class="prov-timer-txt" id="provTimerUz"></span></span>
 </button>
 <button class="prov-tab" id="provTabToe" type="button">
 <span class="prov-bat-fill" id="provBatToe"></span>
-<span class="prov-ticks" id="provTicksToe"></span>
 <span class="prov-tab-lbl"><span>🏙 ТОЕ (Місто/Обл.)</span><span class="prov-timer-txt" id="provTimerToe"></span></span>
 </button>
 </div>
@@ -960,39 +958,31 @@ const curMins = offsetSlots * 30 + k.totalMins;
 const totalPhaseMins = Math.max(30, endMins - startMins);
 const remMins = Math.max(0, endMins - curMins);
 const pct = remMins <= 0 ? 0 : Math.max(2, Math.min(100, (remMins / totalPhaseMins) * 100));
-const ticks = [];
-for (let m = 60; m < totalPhaseMins; m += 60) {
-ticks.push((m / totalPhaseMins) * 100);
-}
 return {
 isOff: curState === 1,
 pct: Math.round(pct * 10) / 10,
-remMins,
-ticks
+remMins
 };
 }
-function applyBatteryToButton(bat, fillId, ticksId, timerId) {
+function applyBatteryToButton(bat, fillId, timerId) {
 const elFill = document.getElementById(fillId);
-const elTicks = document.getElementById(ticksId);
 const elTimer = document.getElementById(timerId);
-if (!elFill || !elTicks || !elTimer) return;
+if (!elFill || !elTimer) return;
 if (!bat) {
 elFill.style.width = "0%";
-elTicks.innerHTML = "";
 elTimer.textContent = "";
 return;
 }
 elFill.className = `prov-bat-fill ${bat.isOff ? "off" : "on"}`;
 elFill.style.width = `${bat.pct}%`;
-elTicks.innerHTML = bat.ticks.map((pos) => `<span class="prov-tick" style="left:${pos.toFixed(2)}%"></span>`).join("");
 elTimer.textContent = bat.remMins > 0 ? `• ${formatDurationShort(bat.remMins)}` : "";
 }
 function updateProviderBatteries() {
 const k = getKyivNow();
 const uzBat = calcProviderBattery(getUzDaysArray(), selectedUzQueue, k);
 const toeBat = calcProviderBattery(getToeDaysArray(), selectedToeQueue, k);
-applyBatteryToButton(uzBat, "provBatUz", "provTicksUz", "provTimerUz");
-applyBatteryToButton(toeBat, "provBatToe", "provTicksToe", "provTimerToe");
+applyBatteryToButton(uzBat, "provBatUz", "provTimerUz");
+applyBatteryToButton(toeBat, "provBatToe", "provTimerToe");
 }
 /* Firebase Sync & Analytics */
 async function fbGet(path) {
@@ -2327,6 +2317,27 @@ setInterval(() => loadData(), 60000);
 syncFirebaseSession();
 const DEFAULT_WEATHER_CITY = { name: "Тернопіль", sub: "Тернопільська обл.", lat: 49.5535, lon: 25.5948 };
 let weatherFavs = [];
+let weatherFavTemps = {};
+function favTempKey(c) { return `${Number(c.lat).toFixed(2)}_${Number(c.lon).toFixed(2)}`; }
+async function loadFavCitiesTemps() {
+if (!Array.isArray(weatherFavs) || weatherFavs.length === 0) return;
+try {
+const lats = weatherFavs.map((c) => Number(c.lat).toFixed(4)).join(",");
+const lons = weatherFavs.map((c) => Number(c.lon).toFixed(4)).join(",");
+const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m`);
+if (!r.ok) return;
+const j = await r.json();
+const arr = Array.isArray(j) ? j : [j];
+arr.forEach((item, idx) => {
+const fav = weatherFavs[idx];
+if (fav && item && item.current && typeof item.current.temperature_2m === "number") {
+const t = Math.round(item.current.temperature_2m);
+weatherFavTemps[favTempKey(fav)] = `${t > 0 ? "+" : ""}${t}°`;
+}
+});
+renderWeatherPresets();
+} catch (e) {}
+}
 try {
 const savedFavs = JSON.parse(localStorage.getItem("svitlo_weather_favs") || "null");
 if (Array.isArray(savedFavs)) weatherFavs = savedFavs;
@@ -2496,7 +2507,7 @@ const arrowRight = act && i < weatherFavs.length - 1
 : "";
 return `<div class="w-preset-chip ${act ? "active" : ""}" style="display:inline-flex;align-items:center;gap:4px;padding:5px 8px;">
 ${arrows}
-<button type="button" data-act="sel" data-i="${i}" style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;padding:0;">${c.name}</button>
+<button type="button" data-act="sel" data-i="${i}" style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;padding:0;">${escHtml(c.name)}${weatherFavTemps[favTempKey(c)] ? `<span class="w-chip-temp">${weatherFavTemps[favTempKey(c)]}</span>` : ""}</button>
 ${arrowRight}
 <button type="button" data-act="del" data-i="${i}" style="background:none;border:none;color:${act ? "#fca5a5" : "#64748b"};font-size:11px;font-weight:800;cursor:pointer;padding:0 0 0 2px;">✕</button>
 </div>`;
@@ -2577,7 +2588,7 @@ else setWeatherCity(p);
 } catch (e) { box.innerHTML = `<span class="adm-user-meta">Помилка пошуку</span>`; }
 }
 const wModal = document.getElementById("weatherModal");
-document.getElementById("weatherBar").addEventListener("click", () => { clearWeatherSearch(); renderWeatherPresets(); wModal.classList.add("open"); loadWeather(); });
+document.getElementById("weatherBar").addEventListener("click", () => { clearWeatherSearch(); renderWeatherPresets(); wModal.classList.add("open"); loadWeather(); loadFavCitiesTemps(); });
 document.getElementById("wCloseBtn").addEventListener("click", () => { clearWeatherSearch(); wModal.classList.remove("open"); });
 wModal.addEventListener("click", e => { if (e.target === wModal) { clearWeatherSearch(); wModal.classList.remove("open"); } });
 document.getElementById("wSearchBtn").addEventListener("click", searchWeatherCity);
