@@ -5,10 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#000000" id="metaThemeColor" />
   <meta name="monetag" content="b7981e6d39fbf8418ecd653ef26b9815" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Світло ТЕСТ" />
-  <link rel="manifest" href="manifest.json" />
   <title>Світло УЗ / ТОЕ • ТЕСТ</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src='https://libtl.com/sdk.js' data-zone='12348913' data-sdk='show_12348913'></script>
@@ -215,11 +211,14 @@ body{background: var(--bg);color: var(--text);font-family: -apple-system, BlinkM
 .pay-cta-link.blue{background: #38bdf8;color: #082f49;}
 .pay-note{font-size: 11px;color: var(--muted);line-height: 1.4;}
 .provider-bar{display: grid;grid-template-columns: 1fr 1fr;gap: 5px;background: #0b0e14;border: 1px solid #1f2634;border-radius: 11px;padding: 3.5px;}
-.prov-tab{position: relative;overflow: hidden;border: 1px solid #1e2533;background: #0e121a;color: #94a3b8;border-radius: 8px;padding: 5.5px 6px;font-size: 11.5px;font-weight: 800;cursor: pointer;white-space: nowrap;text-align: center;transition: border-color 0.15s ease, color 0.15s ease;}
-.prov-bat-fill{position: absolute;top: 0;bottom: 0;left: 0;width: 0%;z-index: 1;pointer-events: none;transition: width 0.5s ease, background 0.3s ease;}
-.prov-bat-fill.on{background: rgba(34, 197, 94, 0.26);}
-.prov-bat-fill.off{background: rgba(239, 68, 68, 0.28);}
-.prov-tab-lbl{position: relative;z-index: 2;}
+.prov-tab{position: relative;overflow: hidden;border: 1px solid #1e2533;background: #0e121a;color: #94a3b8;border-radius: 8px;padding: 6px 4px;font-size: 10.5px;font-weight: 800;letter-spacing: -0.2px;cursor: pointer;white-space: nowrap;text-align: center;transition: border-color 0.15s ease, color 0.15s ease;}
+.prov-bat-fill{position: absolute;top: 0;bottom: 0;right: 0;width: 0%;z-index: 1;pointer-events: none;transition: width 0.5s ease, background 0.3s ease;}
+.prov-bat-fill.on{background: rgba(34, 197, 94, 0.28);}
+.prov-bat-fill.off{background: rgba(239, 68, 68, 0.30);}
+.prov-ticks{position: absolute;inset: 0;z-index: 2;pointer-events: none;}
+.prov-tick{position: absolute;top: 0;bottom: 0;width: 1px;background: rgba(255, 255, 255, 0.18);}
+.prov-tab-lbl{position: relative;z-index: 3;display: inline-flex;align-items: center;justify-content: center;gap: 3px;max-width: 100%;overflow: hidden;text-overflow: ellipsis;}
+.prov-timer-txt{font-variant-numeric: tabular-nums;opacity: 0.95;}
 .prov-tab.active.uz{border-color: rgba(34, 197, 94, 0.72);color: #ffffff;box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.25);}
 .prov-tab.active.toe{border-color: rgba(56, 189, 248, 0.78);color: #ffffff;box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.25);}
 .weather-bar{background: var(--card);border: 1px solid var(--border);border-radius: 11px;padding: 5.5px 10px;display: flex;align-items: center;justify-content: space-between;gap: 8px;cursor: pointer;}
@@ -232,7 +231,10 @@ body{background: var(--bg);color: var(--text);font-family: -apple-system, BlinkM
 .w-presets{display: flex;flex-wrap: wrap;gap: 5px;}
 .w-preset-chip{background: #141821;border: 1px solid #262e3d;color: #e2e8f0;border-radius: 8px;padding: 5px 9px;font-size: 11.5px;font-weight: 700;cursor: pointer;}
 .w-preset-chip.active{background: rgba(56, 189, 248, 0.18);border-color: var(--blue);color: #ffffff;}
-.w-forecast-row{display: grid;grid-template-columns: 1.2fr 0.6fr 1fr;align-items: center;background: #11141b;border: 1px solid #1c222e;border-radius: 8px;padding: 6px 9px;font-size: 11.5px;}
+.w-chart-card{background: #11141b;border: 1px solid #1e2533;border-radius: 12px;padding: 8px 6px 6px;display: flex;flex-direction: column;gap: 5px;}
+.w-chart-legend{display: flex;align-items: center;justify-content: space-between;padding: 2px 6px 0;font-size: 10.5px;font-weight: 700;color: var(--muted);}
+.w-leg-group{display: inline-flex;align-items: center;gap: 10px;}
+.w-leg-dot{width: 7px;height: 7px;border-radius: 50%;display: inline-block;margin-right: 3px;}
 
 /* Світла тема (День) */
 body.light-theme{--bg: #f1f5f9;--card: #ffffff;--card-2: #f8fafc;--border: #cbd5e1;--text: #0f172a;--muted: #475569;--blue: #0284c7;--green: #16a34a;--red: #dc2626;}
@@ -254,6 +256,7 @@ body.light-theme .prov-tab{background: #ffffff;border-color: #cbd5e1;color: #475
 body.light-theme .prov-tab.active.uz, body.light-theme .prov-tab.active.toe{color: #0f172a;}
 body.light-theme .prov-bat-fill.on{background: rgba(34, 197, 94, 0.32);}
 body.light-theme .prov-bat-fill.off{background: rgba(239, 68, 68, 0.30);}
+body.light-theme .prov-tick{background: rgba(15, 23, 42, 0.20);}
 body.light-theme .hour-tile.current{border: 2px solid #0f172a;box-shadow: 0 0 8px rgba(15, 23, 42, 0.35);}
 body.light-theme .tool-btn{background: #ffffff;border-color: #cbd5e1;color: #1e293b;}
 body.light-theme .bot-promo-btn{background: #e0f2fe;border-color: #7dd3fc;color: #0c4a6e;}
@@ -263,7 +266,7 @@ body.light-theme .modal-overlay{background: rgba(15, 23, 42, 0.6);}
 body.light-theme .modal-box{background: #ffffff;border-color: #cbd5e1;}
 body.light-theme .modal-header{background: #f8fafc;border-color: #e2e8f0;}
 body.light-theme .modal-close{background: #e2e8f0;border-color: #cbd5e1;color: #0f172a;}
-body.light-theme .q-row, body.light-theme .hist-summary-card, body.light-theme .hist-other-item, body.light-theme .adm-kpi, body.light-theme .adm-card, body.light-theme .w-forecast-row{background: #f8fafc;border-color: #cbd5e1;}
+body.light-theme .q-row, body.light-theme .hist-summary-card, body.light-theme .hist-other-item, body.light-theme .adm-kpi, body.light-theme .adm-card, body.light-theme .w-chart-card{background: #f8fafc;border-color: #cbd5e1;}
 body.light-theme .hist-day-chip, body.light-theme .w-preset-chip, body.light-theme .amt-chip, body.light-theme .adm-pill-stat, body.light-theme .adm-fchip{background: #f1f5f9;border-color: #cbd5e1;color: #1e293b;}
 body.light-theme .adm-input, body.light-theme .pay-card-box{background: #ffffff;border-color: #cbd5e1;color: #0f172a;}
 body.light-theme .adm-toggle-row{color: #1e293b;}
@@ -326,11 +329,13 @@ body.light-theme .adm-btn.secondary, body.light-theme .pay-copy-btn{background: 
 <div class="provider-bar" id="providerBar">
 <button class="prov-tab active uz" id="provTabUz" type="button">
 <span class="prov-bat-fill" id="provBatUz"></span>
-<span class="prov-tab-lbl">⚡ УЗ (Залізниця)</span>
+<span class="prov-ticks" id="provTicksUz"></span>
+<span class="prov-tab-lbl"><span>⚡ УЗ (Залізниця)</span><span class="prov-timer-txt" id="provTimerUz"></span></span>
 </button>
 <button class="prov-tab" id="provTabToe" type="button">
 <span class="prov-bat-fill" id="provBatToe"></span>
-<span class="prov-tab-lbl">🏙 ТОЕ (Область / Місто)</span>
+<span class="prov-ticks" id="provTicksToe"></span>
+<span class="prov-tab-lbl"><span>🏙 ТОЕ (Місто/Обл.)</span><span class="prov-timer-txt" id="provTimerToe"></span></span>
 </button>
 </div>
 <section class="hero-card state-on" id="heroCard">
@@ -620,10 +625,19 @@ body.light-theme .adm-btn.secondary, body.light-theme .pay-copy-btn{background: 
 <button class="adm-btn" id="wSearchBtn" type="button">Пошук</button>
 </div>
 <div id="wSearchResults" style="display:flex; flex-direction:column; gap:4px;"></div>
-<div class="hist-section-label">Обрані міста (↑ ↓ — порядок)</div>
+<div class="hist-section-label">Обрані міста (‹ › — порядок)</div>
 <div class="w-presets" id="wPresetsBox"></div>
 <div class="hist-section-label">Прогноз на 10 днів</div>
-<div id="wForecastBox" style="display:flex; flex-direction:column; gap:4px;"></div>
+<div class="w-chart-card">
+<div id="wForecastBox"></div>
+<div class="w-chart-legend">
+<span class="w-leg-group">
+<span><span class="w-leg-dot" style="background:#38bdf8;"></span>мін. (°C)</span>
+<span><span class="w-leg-dot" style="background:#ef4444;"></span>макс. (°C)</span>
+</span>
+<span>☀️ ясно / 💧 опади</span>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -642,6 +656,7 @@ const MONTHS_UA = [
 "січня", "лютого", "березня", "квітня", "травня", "червня",
 "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"
 ];
+const WEEKDAYS_UA = ["Нд", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
 let activeProvider = localStorage.getItem("svitlo_active_provider") || "uz";
 if (activeProvider !== "uz" && activeProvider !== "toe") activeProvider = "uz";
 let selectedUzQueue = localStorage.getItem("svitlo_selected_queue") || "6(1)";
@@ -743,6 +758,21 @@ const params = new URLSearchParams(window.location.search);
 if (params.get("admin") === ADMIN_ID) {
 localStorage.setItem("svitlo_admin_unlocked", ADMIN_ID);
 }
+const urlUid = (params.get("uid") || "").trim();
+if (/^\d{5,15}$/.test(urlUid)) {
+const oldWebId = localStorage.getItem("svitlo_web_vid");
+if (oldWebId && oldWebId.startsWith("web_") && oldWebId !== urlUid) {
+localStorage.setItem("svitlo_cleanup_old_wid", oldWebId);
+}
+localStorage.setItem("svitlo_linked_tg_id", urlUid);
+localStorage.setItem("svitlo_web_vid", urlUid);
+}
+if (params.has("uid")) {
+params.delete("uid");
+const cleanSearch = params.toString();
+const cleanUrl = window.location.pathname + (cleanSearch ? `?${cleanSearch}` : "");
+window.history.replaceState({}, "", cleanUrl);
+}
 const devInfo = detectDeviceAndBrowser();
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) {
@@ -753,6 +783,11 @@ if (tg.setBackgroundColor) tg.setBackgroundColor(document.body.classList.contain
 }
 const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
 if (tgUser && tgUser.id) {
+const oldWebId = localStorage.getItem("svitlo_web_vid");
+if (oldWebId && oldWebId.startsWith("web_")) {
+localStorage.setItem("svitlo_cleanup_old_wid", oldWebId);
+localStorage.setItem("svitlo_web_vid", String(tgUser.id));
+}
 currentUser = {
 id: String(tgUser.id),
 name: [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") || "Користувач TG",
@@ -764,14 +799,15 @@ city: "Визначається..."
 if (currentUser.id === ADMIN_ID) {
 localStorage.setItem("svitlo_admin_unlocked", ADMIN_ID);
 }
+const webTestUrlWithUid = `https://365mi.github.io/svitlo/test.html?uid=${encodeURIComponent(currentUser.id)}`;
 const promoBtn = document.getElementById("botPromoBtn");
-promoBtn.href = "https://365mi.github.io/svitlo/test.html";
+promoBtn.href = webTestUrlWithUid;
 promoBtn.innerHTML = '<span>🌐 Веб-версія ТЕСТ у браузері</span><span class="bot-promo-cta">Відкрити ↗</span>';
 promoBtn.style.display = "flex";
 promoBtn.addEventListener("click", (e) => {
 if (tg && typeof tg.openLink === "function") {
 e.preventDefault();
-tg.openLink("https://365mi.github.io/svitlo/test.html");
+tg.openLink(webTestUrlWithUid);
 }
 });
 } else if (localStorage.getItem("svitlo_admin_unlocked") === ADMIN_ID) {
@@ -785,6 +821,17 @@ city: "Визначається..."
 };
 document.getElementById("botPromoBtn").style.display = "flex";
 } else {
+const linkedTgId = localStorage.getItem("svitlo_linked_tg_id");
+if (linkedTgId && /^\d{5,15}$/.test(linkedTgId)) {
+currentUser = {
+id: linkedTgId,
+name: `Користувач TG (${devInfo.split(" • ")[0]})`,
+username: "",
+source: "web",
+device: devInfo,
+city: "Визначається..."
+};
+} else {
 const webId = getOrCreateWebVisitorId();
 currentUser = {
 id: webId,
@@ -794,6 +841,7 @@ source: "web",
 device: devInfo,
 city: "Визначається..."
 };
+}
 document.getElementById("botPromoBtn").style.display = "flex";
 }
 isAdminUser = currentUser.id === ADMIN_ID;
@@ -875,7 +923,7 @@ start = null;
 }
 return list;
 }
-/* Шкала-батарейка 100% -> 0% для поточного інтервалу */
+/* Шкала 100% -> 0% зліва направо + годинні риски + таймер */
 function calcProviderBattery(daysArr, queueName, k) {
 if (!Array.isArray(daysArr) || daysArr.length === 0) return null;
 const todayIdx = daysArr.findIndex((d) => d.date === k.dateLabel);
@@ -911,34 +959,40 @@ const endMins = endSlot * 30;
 const curMins = offsetSlots * 30 + k.totalMins;
 const totalPhaseMins = Math.max(30, endMins - startMins);
 const remMins = Math.max(0, endMins - curMins);
-const pct = remMins <= 0 ? 0 : Math.max(3, Math.min(100, (remMins / totalPhaseMins) * 100));
+const pct = remMins <= 0 ? 0 : Math.max(2, Math.min(100, (remMins / totalPhaseMins) * 100));
+const ticks = [];
+for (let m = 60; m < totalPhaseMins; m += 60) {
+ticks.push((m / totalPhaseMins) * 100);
+}
 return {
 isOff: curState === 1,
-pct: Math.round(pct * 10) / 10
+pct: Math.round(pct * 10) / 10,
+remMins,
+ticks
 };
+}
+function applyBatteryToButton(bat, fillId, ticksId, timerId) {
+const elFill = document.getElementById(fillId);
+const elTicks = document.getElementById(ticksId);
+const elTimer = document.getElementById(timerId);
+if (!elFill || !elTicks || !elTimer) return;
+if (!bat) {
+elFill.style.width = "0%";
+elTicks.innerHTML = "";
+elTimer.textContent = "";
+return;
+}
+elFill.className = `prov-bat-fill ${bat.isOff ? "off" : "on"}`;
+elFill.style.width = `${bat.pct}%`;
+elTicks.innerHTML = bat.ticks.map((pos) => `<span class="prov-tick" style="left:${pos.toFixed(2)}%"></span>`).join("");
+elTimer.textContent = bat.remMins > 0 ? `• ${formatDurationShort(bat.remMins)}` : "";
 }
 function updateProviderBatteries() {
 const k = getKyivNow();
 const uzBat = calcProviderBattery(getUzDaysArray(), selectedUzQueue, k);
 const toeBat = calcProviderBattery(getToeDaysArray(), selectedToeQueue, k);
-const elUz = document.getElementById("provBatUz");
-const elToe = document.getElementById("provBatToe");
-if (elUz) {
-if (uzBat) {
-elUz.className = `prov-bat-fill ${uzBat.isOff ? "off" : "on"}`;
-elUz.style.width = `${uzBat.pct}%`;
-} else {
-elUz.style.width = "0%";
-}
-}
-if (elToe) {
-if (toeBat) {
-elToe.className = `prov-bat-fill ${toeBat.isOff ? "off" : "on"}`;
-elToe.style.width = `${toeBat.pct}%`;
-} else {
-elToe.style.width = "0%";
-}
-}
+applyBatteryToButton(uzBat, "provBatUz", "provTicksUz", "provTimerUz");
+applyBatteryToButton(toeBat, "provBatToe", "provTicksToe", "provTimerToe");
 }
 /* Firebase Sync & Analytics */
 async function fbGet(path) {
@@ -1063,6 +1117,14 @@ if (!currentUser.id) return;
 const k = getKyivNow();
 const nowTs = Date.now();
 const timeStr = `${pad2(k.day)}.${pad2(k.month)} ${pad2(k.hour)}:${pad2(k.minute)}`;
+const oldWidToClean = localStorage.getItem("svitlo_cleanup_old_wid");
+if (oldWidToClean && oldWidToClean.startsWith("web_") && oldWidToClean !== currentUser.id) {
+localStorage.removeItem("svitlo_cleanup_old_wid");
+Promise.all([
+fbPut(`users/${oldWidToClean}`, null),
+fbPut(`presence/${oldWidToClean}`, null)
+]).catch(() => {});
+}
 currentUser.city = await detectCity();
 try {
 const cfg = await fbGet("config");
@@ -1086,12 +1148,19 @@ const allUsers = await fbGet("users");
 const maxNum = allUsers ? Object.values(allUsers).reduce((m, x) => Math.max(m, Number(x && x.num) || 0), 0) : 0;
 userNum = maxNum + 1;
 }
+const mergedName = (existingUser && existingUser.source === "telegram" && currentUser.source === "web" && existingUser.name)
+? existingUser.name
+: currentUser.name;
+const mergedUsername = (existingUser && existingUser.username && !currentUser.username)
+? existingUser.username
+: currentUser.username;
+const mergedSource = (existingUser && existingUser.source === "telegram") ? "telegram" : currentUser.source;
 await fbPatch(`users/${currentUser.id}`, {
 id: currentUser.id,
 num: userNum,
-name: currentUser.name,
-username: currentUser.username,
-source: currentUser.source,
+name: mergedName,
+username: mergedUsername,
+source: mergedSource,
 device: currentUser.device,
 city: currentUser.city,
 provider: activeProvider,
@@ -1102,9 +1171,9 @@ last_seen_str: timeStr
 });
 await fbPut(`daily/${k.isoDay}/${currentUser.id}`, {
 ts: nowTs,
-name: currentUser.name,
-username: currentUser.username,
-source: currentUser.source,
+name: mergedName,
+username: mergedUsername,
+source: mergedSource,
 city: currentUser.city,
 provider: activeProvider,
 queue: selectedUzQueue,
@@ -1991,6 +2060,7 @@ console.error(e);
 }
 
 /* Тема Ніч / День */
+let lastWeatherPayload = null;
 function applyTheme(theme) {
 const isLight = theme === "light";
 document.body.classList.toggle("light-theme", isLight);
@@ -2003,6 +2073,7 @@ if (tg) {
 if (tg.setHeaderColor) tg.setHeaderColor(isLight ? "#f1f5f9" : "#000000");
 if (tg.setBackgroundColor) tg.setBackgroundColor(isLight ? "#f1f5f9" : "#000000");
 }
+if (lastWeatherPayload) renderWeatherSvgChart(lastWeatherPayload);
 }
 const savedTheme = localStorage.getItem("svitlo_theme") || "dark";
 applyTheme(savedTheme);
@@ -2070,7 +2141,7 @@ if (daysArr.length === 0) return;
 ensureSelectedDay();
 const dayObj = daysArr[selectedDayIdx];
 const curQ = getCurrentQueue();
-const provTitle = activeProvider === "toe" ? "ТОЕ (Область / Місто)" : "УЗ (Залізниця)";
+const provTitle = activeProvider === "toe" ? "ТОЕ (Місто/Обл.)" : "УЗ (Залізниця)";
 const qData = (dayObj.queues && dayObj.queues[curQ]) || { current: new Array(48).fill(0) };
 const cur = qData.current || new Array(48).fill(0);
 const intervals = slotsToIntervals(cur);
@@ -2282,6 +2353,98 @@ if ([71,73,75,77,85,86].includes(c)) return { icon: "❄️", text: "Сніг" }
 if ([95,96,99].includes(c)) return { icon: "⛈", text: "Гроза" };
 return { icon: "🌡", text: "Погода" };
 }
+function renderWeatherSvgChart(daily) {
+const box = document.getElementById("wForecastBox");
+if (!box || !daily || !Array.isArray(daily.time)) return;
+const n = Math.min(10, daily.time.length);
+if (n === 0) return;
+const isLight = document.body.classList.contains("light-theme");
+const W = 420;
+const H = 198;
+const colW = W / n;
+const topY = 58;
+const botY = 148;
+const stripY = 166;
+const stripH = 26;
+const maxArr = daily.temperature_2m_max.slice(0, n).map((v) => Math.round(v));
+const minArr = daily.temperature_2m_min.slice(0, n).map((v) => Math.round(v));
+const allTemps = [...maxArr, ...minArr];
+const tHi = Math.max(...allTemps);
+const tLo = Math.min(...allTemps);
+const span = Math.max(4, tHi - tLo);
+const getY = (t) => botY - ((t - tLo) / span) * (botY - topY);
+const maxPts = maxArr.map((t, i) => ({ x: i * colW + colW / 2, y: getY(t), t }));
+const minPts = minArr.map((t, i) => ({ x: i * colW + colW / 2, y: getY(t), t }));
+const buildSmoothPath = (pts) => {
+if (pts.length === 0) return "";
+let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+for (let i = 0; i < pts.length - 1; i++) {
+const p0 = pts[i];
+const p1 = pts[i + 1];
+const cx = (p0.x + p1.x) / 2;
+d += ` C ${cx.toFixed(1)} ${p0.y.toFixed(1)}, ${cx.toFixed(1)} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+}
+return d;
+};
+const dayTxtCol = isLight ? "#0f172a" : "#f3f4f6";
+const dateTxtCol = isLight ? "#64748b" : "#8b949e";
+const bandCol = isLight ? "rgba(15,23,42,0.04)" : "rgba(255,255,255,0.03)";
+const lineCol = isLight ? "rgba(15,23,42,0.18)" : "rgba(255,255,255,0.16)";
+const minCol = isLight ? "#2563eb" : "#38bdf8";
+const maxCol = "#ef4444";
+let colsSvg = "";
+for (let i = 0; i < n; i++) {
+const dtStr = daily.time[i];
+const p = dtStr.split("-");
+const dObj = new Date(`${dtStr}T12:00:00`);
+const wd = WEEKDAYS_UA[dObj.getDay()] || "";
+const shortDt = `${p[2]}.${p[1]}`;
+const x0 = i * colW;
+const cx = x0 + colW / 2;
+const code = daily.weather_code[i];
+if (i % 2 === 1) {
+colsSvg += `<rect x="${x0.toFixed(1)}" y="0" width="${colW.toFixed(1)}" height="${stripY - 2}" fill="${bandCol}" />`;
+}
+colsSvg += `<text x="${cx.toFixed(1)}" y="15" text-anchor="middle" font-size="12" font-weight="800" fill="${dayTxtCol}">${wd}</text>`;
+colsSvg += `<text x="${cx.toFixed(1)}" y="28" text-anchor="middle" font-size="9.5" font-weight="700" fill="${dateTxtCol}">${shortDt}</text>`;
+let cellFill = isLight ? "#e2e8f0" : "#1e2533";
+let precipIcon = "";
+if (code === 0) {
+cellFill = "#facc15";
+} else if (code === 1 || code === 2) {
+cellFill = isLight ? "#fef08a" : "rgba(250, 204, 21, 0.36)";
+} else if ([51,53,55,61,63,65,80,81,82].includes(code)) {
+precipIcon = "💧";
+} else if ([56,57,66,67].includes(code)) {
+precipIcon = "🌨";
+} else if ([71,73,75,77,85,86].includes(code)) {
+precipIcon = "❄️";
+} else if ([95,96,99].includes(code)) {
+precipIcon = "⛈";
+}
+colsSvg += `<rect x="${(x0 + 2).toFixed(1)}" y="${stripY}" width="${(colW - 4).toFixed(1)}" height="${stripH}" rx="4" fill="${cellFill}" />`;
+if (precipIcon) {
+colsSvg += `<text x="${cx.toFixed(1)}" y="${stripY + 18}" text-anchor="middle" font-size="14">${precipIcon}</text>`;
+}
+}
+let dotsSvg = "";
+maxPts.forEach((pt) => {
+dotsSvg += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="3.4" fill="${maxCol}" />`;
+dotsSvg += `<text x="${pt.x.toFixed(1)}" y="${(pt.y - 7).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${maxCol}">${pt.t}</text>`;
+});
+minPts.forEach((pt) => {
+dotsSvg += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="3.4" fill="${minCol}" />`;
+dotsSvg += `<text x="${pt.x.toFixed(1)}" y="${(pt.y + 15).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${minCol}">${pt.t}</text>`;
+});
+box.innerHTML = `
+<svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block; overflow:visible;">
+  ${colsSvg}
+  <path d="${buildSmoothPath(maxPts)}" fill="none" stroke="${lineCol}" stroke-width="1.6" />
+  <path d="${buildSmoothPath(minPts)}" fill="none" stroke="${lineCol}" stroke-width="1.6" />
+  ${dotsSvg}
+</svg>
+`;
+}
 async function loadWeather() {
 document.getElementById("wCityName").textContent = selectedWeatherCity.name;
 try {
@@ -2299,14 +2462,8 @@ document.getElementById("wDesc").textContent = `${inf.text} • вітер ${w} 
 document.getElementById("wModalTitle").textContent = `${inf.icon} ${selectedWeatherCity.name} • ${s}${t}°C`;
 }
 if (j && j.daily && Array.isArray(j.daily.time)) {
-document.getElementById("wForecastBox").innerHTML = j.daily.time.map((dt, idx) => {
-const p = dt.split("-");
-const dLbl = `${parseInt(p[2],10)} ${MONTHS_UA[parseInt(p[1],10)-1]}`;
-const dInf = wmoToInfo(j.daily.weather_code[idx]);
-const tMax = Math.round(j.daily.temperature_2m_max[idx]);
-const tMin = Math.round(j.daily.temperature_2m_min[idx]);
-return `<div class="w-forecast-row"><span style="font-weight:700;color:#fff;">${idx===0?"Сьогодні":dLbl}</span><span style="text-align:center;font-size:15px;">${dInf.icon}</span><span style="text-align:right;font-weight:800;font-variant-numeric:tabular-nums;"><span style="color:#38bdf8;">${tMin>0?"+":""}${tMin}°</span> / <span style="color:#fbbf24;">${tMax>0?"+":""}${tMax}°</span></span></div>`;
-}).join("");
+lastWeatherPayload = j.daily;
+renderWeatherSvgChart(j.daily);
 }
 } catch (e) {}
 }
@@ -2428,7 +2585,9 @@ document.getElementById("wSearchInput").addEventListener("keydown", e => { if (e
 loadWeather();
 setInterval(loadWeather, 900000);
 if ("serviceWorker" in navigator) {
-navigator.serviceWorker.register("sw.js").catch(() => {});
+navigator.serviceWorker.getRegistrations().then((regs) => {
+regs.forEach((r) => r.unregister());
+}).catch(() => {});
 }
 setInterval(sendHeartbeat, 25000);
 </script>
