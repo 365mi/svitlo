@@ -211,15 +211,19 @@ body{background: var(--bg);color: var(--text);font-family: -apple-system, BlinkM
 .pay-cta-link.blue{background: #38bdf8;color: #082f49;}
 .pay-note{font-size: 11px;color: var(--muted);line-height: 1.4;}
 .provider-bar{display: grid;grid-template-columns: 1fr 1fr;gap: 5px;background: #0b0e14;border: 1px solid #1f2634;border-radius: 11px;padding: 3.5px;}
-.prov-tab{position: relative;overflow: hidden;border: 1.5px solid #222938;background: #0e121a;color: #cbd5e1;opacity: 0.85;border-radius: 8px;padding: 6px 4px;font-size: 10.5px;font-weight: 800;letter-spacing: -0.2px;cursor: pointer;white-space: nowrap;text-align: center;transition: border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;}
+.prov-tab{position: relative;overflow: hidden;border: 1px solid #1e2533;background: #0c0f16;color: #94a3b8;border-radius: 8px;padding: 6px 4px;font-size: 10.5px;font-weight: 800;letter-spacing: -0.2px;cursor: pointer;white-space: nowrap;text-align: center;transition: all 0.15s ease;}
 .prov-bat-fill{position: absolute;top: 0;bottom: 0;right: 0;width: 0%;z-index: 1;pointer-events: none;transition: width 0.5s ease, background 0.3s ease;}
-.prov-bat-fill.on{background: rgba(34, 197, 94, 0.28);}
-.prov-bat-fill.off{background: rgba(239, 68, 68, 0.30);}
+.prov-bat-fill.on{background: rgba(34, 197, 94, 0.18);}
+.prov-bat-fill.off{background: rgba(239, 68, 68, 0.20);}
 .prov-tab-lbl{position: relative;z-index: 3;display: inline-flex;align-items: center;justify-content: center;gap: 3px;max-width: 100%;overflow: hidden;text-overflow: ellipsis;}
 .prov-timer-txt{font-variant-numeric: tabular-nums;opacity: 0.95;}
-.prov-tab.active{opacity: 1;color: #ffffff;}
-.prov-tab.active.uz{border: 2px solid #22c55e;box-shadow: 0 0 11px rgba(34, 197, 94, 0.34), inset 0 0 0 1px rgba(34, 197, 94, 0.25);}
-.prov-tab.active.toe{border: 2px solid #38bdf8;box-shadow: 0 0 11px rgba(56, 189, 248, 0.34), inset 0 0 0 1px rgba(56, 189, 248, 0.25);}
+.prov-tab.active{color: #ffffff;text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);}
+.prov-tab.active.uz{background: #15803d;border: 2px solid #4ade80;box-shadow: 0 0 12px rgba(34, 197, 94, 0.45);}
+.prov-tab.active.uz .prov-bat-fill.on{background: rgba(74, 222, 128, 0.38);}
+.prov-tab.active.uz .prov-bat-fill.off{background: #dc2626;}
+.prov-tab.active.toe{background: #0369a1;border: 2px solid #38bdf8;box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);}
+.prov-tab.active.toe .prov-bat-fill.on{background: rgba(34, 197, 94, 0.52);}
+.prov-tab.active.toe .prov-bat-fill.off{background: rgba(239, 68, 68, 0.72);}
 .w-chip-temp{color: var(--blue);font-weight: 800;margin-left: 3px;font-variant-numeric: tabular-nums;}
 .weather-bar{background: var(--card);border: 1px solid var(--border);border-radius: 11px;padding: 5.5px 10px;display: flex;align-items: center;justify-content: space-between;gap: 8px;cursor: pointer;}
 .weather-bar:active{border-color: rgba(56, 189, 248, 0.5);background: #11151e;}
@@ -252,10 +256,16 @@ body.light-theme .r-item.active-now{background: rgba(239, 68, 68, 0.2);color: #9
 body.light-theme .r-item.next-up{background: rgba(239, 68, 68, 0.1);color: #b91c1c;}
 body.light-theme .uz-link, body.light-theme .w-city-btn{background: #e0f2fe;border-color: #bae6fd;color: #0369a1;}
 body.light-theme .provider-bar{background: #e2e8f0;border-color: #cbd5e1;}
-body.light-theme .prov-tab{background: #ffffff;border-color: #cbd5e1;color: #475569;}
-body.light-theme .prov-tab.active.uz, body.light-theme .prov-tab.active.toe{color: #0f172a;}
-body.light-theme .prov-bat-fill.on{background: rgba(34, 197, 94, 0.32);}
-body.light-theme .prov-bat-fill.off{background: rgba(239, 68, 68, 0.30);}
+body.light-theme .prov-tab{background: #f1f5f9;border-color: #cbd5e1;color: #475569;}
+body.light-theme .prov-bat-fill.on{background: rgba(34, 197, 94, 0.22);}
+body.light-theme .prov-bat-fill.off{background: rgba(239, 68, 68, 0.22);}
+body.light-theme .prov-tab.active{color: #ffffff;text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);}
+body.light-theme .prov-tab.active.uz{background: #16a34a;border: 2px solid #0f172a;box-shadow: 0 2px 8px rgba(22, 163, 74, 0.35);}
+body.light-theme .prov-tab.active.uz .prov-bat-fill.on{background: rgba(255, 255, 255, 0.25);}
+body.light-theme .prov-tab.active.uz .prov-bat-fill.off{background: #dc2626;}
+body.light-theme .prov-tab.active.toe{background: #0284c7;border: 2px solid #0f172a;box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);}
+body.light-theme .prov-tab.active.toe .prov-bat-fill.on{background: rgba(34, 197, 94, 0.55);}
+body.light-theme .prov-tab.active.toe .prov-bat-fill.off{background: rgba(239, 68, 68, 0.72);}
 body.light-theme .prov-tick{background: rgba(15, 23, 42, 0.20);}
 body.light-theme .hour-tile.current{border: 2px solid #0f172a;box-shadow: 0 0 8px rgba(15, 23, 42, 0.35);}
 body.light-theme .tool-btn{background: #ffffff;border-color: #cbd5e1;color: #1e293b;}
@@ -419,11 +429,6 @@ body.light-theme .adm-btn.secondary, body.light-theme .pay-copy-btn{background: 
 </div>
 <span class="auto-tag" id="autoCountdown">Оновлено: —</span>
 </footer>
-<div class="ad-bottom-box" id="adBottomSlot" style="display:none;">
-<a href="https://t.me/svitlo_uz" target="_blank" rel="noopener" style="color:#94a3b8; text-decoration:none; font-weight:700;">
-📢 Розміщення реклами у Світло УЗ/ТОЕ • @svitlo_uz
-</a>
-</div>
 </div>
 </div>
 <div class="modal-overlay" id="queuesModal">
@@ -1080,7 +1085,6 @@ s.src = "https://n6wxm.com/vignette.min.js";
 }
 function applyAdVisibility() {
 const adWrap = document.getElementById("adWrapper");
-const bottomSlot = document.getElementById("adBottomSlot");
 const bannerEl = document.getElementById("customAdBanner");
 const bannerText = document.getElementById("customAdText");
 updateVipButtonState();
@@ -1088,11 +1092,9 @@ const isVip = isCurrentUserVip();
 const hideAds = !previewAsRegular && (isAdminUser || isVip);
 if (hideAds) {
 adWrap.style.display = "none";
-bottomSlot.style.display = "none";
 return;
 }
 loadMonetagAds();
-bottomSlot.style.display = "flex";
 const b = remoteConfig.banner || {};
 if (b.enabled === false) {
 adWrap.style.display = "none";
