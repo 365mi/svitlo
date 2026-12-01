@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#000000" id="metaThemeColor" />
   <meta name="monetag" content="b7981e6d39fbf8418ecd653ef26b9815" />
-  <title>Світло УЗ / ТОЕ • Тернопіль</title>
+  <title>Світло УЗ / ТОЕ • ТЕСТ</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src='https://libtl.com/sdk.js' data-zone='12348913' data-sdk='show_12348913'></script>
   <style>
@@ -210,14 +210,21 @@ body{background: var(--bg);color: var(--text);font-family: -apple-system, BlinkM
 .pay-cta-link{display: flex;align-items: center;justify-content: center;gap: 6px;background: #22c55e;color: #052e16;text-decoration: none;font-size: 12.5px;font-weight: 800;padding: 9px 12px;border-radius: 10px;text-align: center;}
 .pay-cta-link.blue{background: #38bdf8;color: #082f49;}
 .pay-note{font-size: 11px;color: var(--muted);line-height: 1.4;}
-.provider-bar{display: grid;grid-template-columns: 1fr 1fr;gap: 5px;background: #0b0e14;border: 1px solid #1f2634;border-radius: 11px;padding: 3.5px;}
-.prov-tab{position: relative;overflow: hidden;border: 1.5px solid #222938;background: #0e121a;color: #cbd5e1;border-radius: 8px;padding: 6px 4px;font-size: 10.5px;font-weight: 800;letter-spacing: -0.2px;cursor: pointer;white-space: nowrap;text-align: center;transition: all 0.15s ease;}
+.provider-bar{display: flex;align-items: stretch;gap: 4px;background: #0b0e14;border: 1px solid #1f2634;border-radius: 11px;padding: 3.5px;}
+.prov-tab{position: relative;flex: 1;min-width: 0;overflow: hidden;border: 1.5px solid #222938;background: #0e121a;color: #cbd5e1;border-radius: 8px;padding: 6px 4px;font-size: 10.5px;font-weight: 800;letter-spacing: -0.2px;cursor: pointer;white-space: nowrap;text-align: center;transition: all 0.15s ease;}
+.provider-bar.tabs-3 .prov-tab{font-size: 9.8px;padding: 6px 2.5px;}
 .prov-bat-fill{position: absolute;top: 0;bottom: 0;right: 0;width: 0%;z-index: 1;pointer-events: none;transition: width 0.5s ease, background 0.3s ease;}
 .prov-bat-fill.on{background: rgba(34, 197, 94, 0.26);}
 .prov-bat-fill.off{background: rgba(239, 68, 68, 0.28);}
-.prov-tab-lbl{position: relative;z-index: 3;display: inline-flex;align-items: center;justify-content: center;gap: 3px;max-width: 100%;overflow: hidden;text-overflow: ellipsis;}
+.prov-tab-lbl{position: relative;z-index: 3;display: inline-flex;align-items: center;justify-content: center;gap: 2.5px;max-width: 100%;overflow: hidden;text-overflow: ellipsis;}
 .prov-timer-txt{font-variant-numeric: tabular-nums;opacity: 0.95;}
 .prov-tab.active{color: #ffffff;border: 2.5px solid #ffffff;box-shadow: 0 0 10px rgba(255, 255, 255, 0.25);}
+.prov-cfg-btn{flex-shrink: 0;width: 30px;border: 1.5px solid #222938;background: #121722;color: #94a3b8;border-radius: 8px;font-size: 13px;cursor: pointer;display: inline-flex;align-items: center;justify-content: center;}
+.prov-cfg-btn:active{transform: scale(0.96);}
+.tab-slot-card{background: #11141b;border: 1px solid #1f2636;border-radius: 11px;padding: 9px 10px;display: flex;flex-direction: column;gap: 7px;}
+.tab-slot-head{display: flex;align-items: center;justify-content: space-between;font-size: 11.5px;font-weight: 800;color: #ffffff;}
+.tab-slot-grid{display: grid;grid-template-columns: 1fr 1fr;gap: 6px;}
+.tab-select{width: 100%;background: #090b0f;border: 1px solid #2a3140;border-radius: 8px;padding: 6.5px 8px;color: #ffffff;font-size: 12px;font-weight: 700;outline: none;}
 .w-chip-temp{color: var(--blue);font-weight: 800;margin-left: 3px;font-variant-numeric: tabular-nums;}
 .weather-bar{background: var(--card);border: 1px solid var(--border);border-radius: 11px;padding: 5.5px 10px;display: flex;align-items: center;justify-content: space-between;gap: 8px;cursor: pointer;}
 .weather-bar:active{border-color: rgba(56, 189, 248, 0.5);background: #11151e;}
@@ -254,6 +261,10 @@ body.light-theme .prov-tab{background: #ffffff;border-color: #cbd5e1;color: #334
 body.light-theme .prov-bat-fill.on{background: rgba(34, 197, 94, 0.30);}
 body.light-theme .prov-bat-fill.off{background: rgba(239, 68, 68, 0.28);}
 body.light-theme .prov-tab.active{color: #0f172a;border: 2.5px solid #0f172a;box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);}
+body.light-theme .prov-cfg-btn{background: #ffffff;border-color: #cbd5e1;color: #334155;}
+body.light-theme .tab-slot-card{background: #f8fafc;border-color: #cbd5e1;}
+body.light-theme .tab-slot-head{color: #0f172a;}
+body.light-theme .tab-select{background: #ffffff;border-color: #cbd5e1;color: #0f172a;}
 body.light-theme .prov-tick{background: rgba(15, 23, 42, 0.20);}
 body.light-theme .hour-tile.current{border: 2px solid #0f172a;box-shadow: 0 0 8px rgba(15, 23, 42, 0.35);}
 body.light-theme .tool-btn{background: #ffffff;border-color: #cbd5e1;color: #1e293b;}
@@ -324,16 +335,7 @@ body.light-theme .adm-btn.secondary, body.light-theme .pay-copy-btn{background: 
 <span>▾</span>
 </span>
 </div>
-<div class="provider-bar" id="providerBar">
-<button class="prov-tab active uz" id="provTabUz" type="button">
-<span class="prov-bat-fill" id="provBatUz"></span>
-<span class="prov-tab-lbl"><span>⚡ УЗ (Залізниця)</span><span class="prov-timer-txt" id="provTimerUz"></span></span>
-</button>
-<button class="prov-tab" id="provTabToe" type="button">
-<span class="prov-bat-fill" id="provBatToe"></span>
-<span class="prov-tab-lbl"><span>🏙 ТОЕ (Місто/Обл.)</span><span class="prov-timer-txt" id="provTimerToe"></span></span>
-</button>
-</div>
+<div class="provider-bar" id="providerBar"></div>
 <section class="hero-card state-on" id="heroCard">
 <div class="state-badge">
 <span class="big-dot"></span>
@@ -394,10 +396,10 @@ body.light-theme .adm-btn.secondary, body.light-theme .pay-copy-btn{background: 
 <button class="tool-btn" id="shareScheduleBtn" type="button">📤 Поділитися</button>
 </div>
 <div class="support-bar">
-<button class="sup-btn vip" id="openVipModalBtn" type="button">⭐ Без реклами + Бот • 30₴</button>
+<button class="sup-btn vip" id="openVipModalBtn" type="button">⭐ Без реклами + 3 черги • 30₴</button>
 <button class="sup-btn donate" id="openDonateModalBtn" type="button">☕ На каву / Розвиток</button>
 </div>
-<a class="bot-promo-btn" id="botPromoBtn" href="https://t.me/svitlo_te_61_bot" target="_blank" rel="noopener">
+<a class="bot-promo-btn" id="botPromoBtn" href="https://t.me/svitlo_uz_bot" target="_blank" rel="noopener">
 <span>🔔 Сповіщення про відключення у Telegram</span>
 <span class="bot-promo-cta">Відкрити бот ↗</span>
 </a>
@@ -546,12 +548,12 @@ body.light-theme .adm-btn.secondary, body.light-theme .pay-copy-btn{background: 
 <div style="font-size:12.5px; font-weight:800; color:#4ade80;" id="vipStatusText">✅ VIP активовано</div>
 </div>
 <div class="adm-card">
-<div style="font-size:12px; font-weight:700; color:#f3f4f6;">Що входить у підписку (30 грн / 30 днів):</div>
+<div style="font-size:12px; font-weight:700; color:#f3f4f6;">Що входить у VIP (30 грн / 30 днів • 3 дні пробник):</div>
 <div class="pay-note">
 - Повне відключення всієї реклами на 30 днів<br>
-- Сповіщення в бот за 30 хв до можливого відключення та увімкнення світла (для вашої черги)<br>
-- Сповіщення при змінах у графіку вашої черги<br>
-- Ваша черга: <b style="color:#4ade80;" id="vipUserQueueDisplay">6(1)</b> • ID: <b style="color:#38bdf8;" id="vipUserIdDisplay">—</b>
+- Сповіщення в бот одразу по всіх 2–3 вкладках (Дім + Робота + Батьки) — безкоштовно працює 1 основна черга<br>
+- Попередження за 30 хв до зміни світла та при оновленні графіків УЗ/ТОЕ<br>
+- Активна вкладка: <b style="color:#4ade80;" id="vipUserQueueDisplay">6(1)</b> • ID: <b style="color:#38bdf8;" id="vipUserIdDisplay">—</b>
 </div>
 </div>
 <div class="pay-card-box">
@@ -601,6 +603,18 @@ body.light-theme .adm-btn.secondary, body.light-theme .pay-copy-btn{background: 
 </div>
 </div>
 </div>
+<div class="modal-overlay" id="tabsCfgModal">
+<div class="modal-box">
+<div class="modal-header">
+<div>
+<div class="modal-title">⚙️ Мої вкладки (1–3 слоти)</div>
+<div class="modal-sub">Оберіть УЗ або ТОЕ, чергу та власну назву</div>
+</div>
+<button class="modal-close" id="tabsCfgCloseBtn" aria-label="Закрити">✕</button>
+</div>
+<div class="modal-body" id="tabsCfgBody"></div>
+</div>
+</div>
 <div class="modal-overlay" id="weatherModal">
 <div class="modal-box">
 <div class="modal-header">
@@ -648,20 +662,72 @@ const MONTHS_UA = [
 "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"
 ];
 const WEEKDAYS_UA = ["Нд", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
-let activeProvider = localStorage.getItem("svitlo_active_provider") || "uz";
-if (activeProvider !== "uz" && activeProvider !== "toe") activeProvider = "uz";
 let selectedUzQueue = localStorage.getItem("svitlo_selected_queue") || "6(1)";
 if (!UZ_QUEUES.includes(selectedUzQueue)) selectedUzQueue = "6(1)";
 let selectedToeQueue = localStorage.getItem("svitlo_selected_toe_queue") || "4.1";
 if (!TOE_QUEUES.includes(selectedToeQueue)) selectedToeQueue = "4.1";
+let userTabs = [];
+try {
+const savedTabs = JSON.parse(localStorage.getItem("svitlo_user_tabs_v1") || "null");
+if (Array.isArray(savedTabs) && savedTabs.length >= 1 && savedTabs.length <= 3) {
+userTabs = savedTabs.map((t) => {
+const prov = t && t.provider === "toe" ? "toe" : "uz";
+const qList = prov === "toe" ? TOE_QUEUES : UZ_QUEUES;
+const q = qList.includes(t && t.queue) ? t.queue : qList[0];
+const name = String((t && t.name) || "").trim().slice(0, 22);
+return { provider: prov, queue: q, name };
+});
+}
+} catch (e) {}
+if (userTabs.length === 0) {
+const oldProv = localStorage.getItem("svitlo_active_provider") || "uz";
+userTabs = [
+{ provider: "uz", queue: selectedUzQueue, name: "" },
+{ provider: "toe", queue: selectedToeQueue, name: "" }
+];
+localStorage.setItem("svitlo_active_tab_idx", oldProv === "toe" ? "1" : "0");
+}
+let activeTabIdx = parseInt(localStorage.getItem("svitlo_active_tab_idx") || "0", 10);
+if (isNaN(activeTabIdx) || activeTabIdx < 0 || activeTabIdx >= userTabs.length) activeTabIdx = 0;
+function getActiveTab() {
+return userTabs[activeTabIdx] || userTabs[0];
+}
+let activeProvider = getActiveTab().provider;
+function saveUserTabs() {
+localStorage.setItem("svitlo_user_tabs_v1", JSON.stringify(userTabs));
+localStorage.setItem("svitlo_active_tab_idx", String(activeTabIdx));
+const cur = getActiveTab();
+activeProvider = cur.provider;
+localStorage.setItem("svitlo_active_provider", activeProvider);
+const uzTab = userTabs.find((t) => t.provider === "uz");
+const toeTab = userTabs.find((t) => t.provider === "toe");
+if (uzTab) {
+selectedUzQueue = uzTab.queue;
+localStorage.setItem("svitlo_selected_queue", selectedUzQueue);
+}
+if (toeTab) {
+selectedToeQueue = toeTab.queue;
+localStorage.setItem("svitlo_selected_toe_queue", selectedToeQueue);
+}
+try {
+if (currentUser && currentUser.id) {
+fbPatch(`users/${currentUser.id}`, {
+provider: activeProvider,
+queue: selectedUzQueue,
+toe_queue: selectedToeQueue,
+tabs: userTabs
+}).catch(() => {});
+}
+} catch (e) {}
+}
 let appData = null;
 let liveToeDays = null;
 let selectedDayIdx = -1;
 function getCurrentQueuesList() {
-return activeProvider === "toe" ? TOE_QUEUES : UZ_QUEUES;
+return getActiveTab().provider === "toe" ? TOE_QUEUES : UZ_QUEUES;
 }
 function getCurrentQueue() {
-return activeProvider === "toe" ? selectedToeQueue : selectedUzQueue;
+return getActiveTab().queue;
 }
 function getUzDaysArray() {
 return appData && Array.isArray(appData.days) ? appData.days : [];
@@ -790,7 +856,7 @@ city: "Визначається..."
 if (currentUser.id === ADMIN_ID) {
 localStorage.setItem("svitlo_admin_unlocked", ADMIN_ID);
 }
-const webTestUrlWithUid = `https://365mi.github.io/svitlo/?uid=${encodeURIComponent(currentUser.id)}`;
+const webTestUrlWithUid = `https://365mi.github.io/svitlo/test.html?uid=${encodeURIComponent(currentUser.id)}`;
 const promoBtn = document.getElementById("botPromoBtn");
 promoBtn.href = webTestUrlWithUid;
 promoBtn.innerHTML = '<span>🌐 Веб-версія у браузері</span><span class="bot-promo-cta">Відкрити ↗</span>';
@@ -972,10 +1038,11 @@ elTimer.textContent = bat.remMins > 0 ? `• ${formatDurationShort(bat.remMins)}
 }
 function updateProviderBatteries() {
 const k = getKyivNow();
-const uzBat = calcProviderBattery(getUzDaysArray(), selectedUzQueue, k);
-const toeBat = calcProviderBattery(getToeDaysArray(), selectedToeQueue, k);
-applyBatteryToButton(uzBat, "provBatUz", "provTimerUz");
-applyBatteryToButton(toeBat, "provBatToe", "provTimerToe");
+userTabs.forEach((t, idx) => {
+const daysArr = t.provider === "toe" ? getToeDaysArray() : getUzDaysArray();
+const bat = calcProviderBattery(daysArr, t.queue, k);
+applyBatteryToButton(bat, `provBat_${idx}`, `provTimer_${idx}`);
+});
 }
 /* Firebase Sync & Analytics */
 async function fbGet(path) {
@@ -1028,7 +1095,7 @@ statusBox.style.display = "block";
 statusTxt.textContent = `✅ Ваш VIP без реклами активний ${info.label}`;
 } else {
 btn.classList.remove("active-vip");
-btn.textContent = "⭐ Без реклами + Бот • 30₴";
+btn.textContent = "⭐ Без реклами + 3 черги • 30₴";
 statusBox.style.display = "none";
 }
 }
@@ -1127,6 +1194,19 @@ if (!userNum) {
 const allUsers = await fbGet("users");
 const maxNum = allUsers ? Object.values(allUsers).reduce((m, x) => Math.max(m, Number(x && x.num) || 0), 0) : 0;
 userNum = maxNum + 1;
+if (!isAdminUser && !(remoteConfig.vip && remoteConfig.vip[currentUser.id])) {
+const trialUntil = nowTs + 3 * 24 * 60 * 60 * 1000;
+const td = new Date(trialUntil);
+const trialEntry = {
+until: trialUntil,
+until_str: `${pad2(td.getDate())}.${pad2(td.getMonth() + 1)}.${td.getFullYear()}`,
+trial: true
+};
+if (!remoteConfig.vip) remoteConfig.vip = {};
+remoteConfig.vip[currentUser.id] = trialEntry;
+await fbPut(`config/vip/${currentUser.id}`, trialEntry).catch(() => {});
+applyAdVisibility();
+}
 }
 const mergedName = (existingUser && existingUser.source === "telegram" && currentUser.source === "web" && existingUser.name)
 ? existingUser.name
@@ -1146,6 +1226,7 @@ city: currentUser.city,
 provider: activeProvider,
 queue: selectedUzQueue,
 toe_queue: selectedToeQueue,
+tabs: userTabs,
 last_seen: nowTs,
 last_seen_str: timeStr
 });
@@ -1348,22 +1429,43 @@ renderVipChips();
 renderAdminUsersList();
 applyAdVisibility();
 };
-function updateProviderTabsUI() {
-const tabUz = document.getElementById("provTabUz");
-const tabToe = document.getElementById("provTabToe");
-if (activeProvider === "toe") {
-tabUz.classList.remove("active", "uz");
-tabToe.classList.add("active", "toe");
-} else {
-tabToe.classList.remove("active", "toe");
-tabUz.classList.add("active", "uz");
+function formatTabTitle(t) {
+const icon = t.provider === "toe" ? "🏙" : "⚡";
+if (t.name) return `${icon} ${escHtml(t.name)}`;
+const provShort = t.provider === "toe" ? "ТОЕ" : "УЗ";
+return `${icon} ${provShort} ${escHtml(t.queue)}`;
 }
+function renderProviderTabs() {
+const bar = document.getElementById("providerBar");
+if (!bar) return;
+bar.className = `provider-bar tabs-${userTabs.length}`;
+const tabsHtml = userTabs.map((t, idx) => {
+const isAct = idx === activeTabIdx;
+return `
+<button class="prov-tab ${isAct ? "active " + t.provider : ""}" type="button" data-tidx="${idx}">
+<span class="prov-bat-fill" id="provBat_${idx}"></span>
+<span class="prov-tab-lbl"><span>${formatTabTitle(t)}</span><span class="prov-timer-txt" id="provTimer_${idx}"></span></span>
+</button>
+`;
+}).join("");
+bar.innerHTML = `${tabsHtml}<button class="prov-cfg-btn" id="openTabsCfgBtn" type="button" title="Налаштувати вкладки">⚙️</button>`;
+bar.querySelectorAll(".prov-tab").forEach((btn) => {
+btn.addEventListener("click", () => {
+switchTab(parseInt(btn.getAttribute("data-tidx"), 10));
+});
+});
+document.getElementById("openTabsCfgBtn").addEventListener("click", () => {
+renderTabsCfgModal();
+document.getElementById("tabsCfgModal").classList.add("open");
+});
+updateProviderBatteries();
 }
-function switchProvider(prov) {
-activeProvider = prov === "toe" ? "toe" : "uz";
-localStorage.setItem("svitlo_active_provider", activeProvider);
+function switchTab(idx) {
+if (idx < 0 || idx >= userTabs.length) return;
+activeTabIdx = idx;
+saveUserTabs();
 selectedDayIdx = -1;
-updateProviderTabsUI();
+renderProviderTabs();
 renderQueueMenu();
 render();
 if (activeProvider === "toe" && getActiveDaysArray().length === 0) {
@@ -1375,6 +1477,108 @@ provider: activeProvider,
 queue: selectedUzQueue,
 toe_queue: selectedToeQueue
 }).catch(() => {});
+}
+}
+function renderTabsCfgModal() {
+const body = document.getElementById("tabsCfgBody");
+if (!body) return;
+const cardsHtml = userTabs.map((t, idx) => {
+const qList = t.provider === "toe" ? TOE_QUEUES : UZ_QUEUES;
+const qOpts = qList.map((q) => `<option value="${q}" ${q === t.queue ? "selected" : ""}>Черга ${q}</option>`).join("");
+const delBtn = userTabs.length > 1
+? `<button class="adm-btn danger" type="button" data-tact="del" data-i="${idx}">Видалити</button>`
+: `<span class="adm-user-meta">Основна</span>`;
+return `
+<div class="tab-slot-card">
+<div class="tab-slot-head">
+<span>Вкладка #${idx + 1}</span>
+${delBtn}
+</div>
+<div class="tab-slot-grid">
+<select class="tab-select" data-tact="prov" data-i="${idx}">
+<option value="uz" ${t.provider === "uz" ? "selected" : ""}>⚡ УЗ (Залізниця)</option>
+<option value="toe" ${t.provider === "toe" ? "selected" : ""}>🏙 ТОЕ (Місто/Обл.)</option>
+</select>
+<select class="tab-select" data-tact="q" data-i="${idx}">
+${qOpts}
+</select>
+</div>
+<input class="adm-input" data-tact="name" data-i="${idx}" maxlength="22" placeholder="Своя назва (напр. Дім, Робота)..." value="${escHtml(t.name)}" />
+</div>
+`;
+}).join("");
+const addBtnHtml = userTabs.length < 3
+? `<button class="adm-btn" id="addTabSlotBtn" type="button" style="width:100%; padding:9px;">+ Додати ще вкладку (макс. 3)</button>`
+: "";
+const isVipNow = isAdminUser || isCurrentUserVip();
+const notifyInfoHtml = `
+<div class="adm-card" style="border-color:${isVipNow ? "rgba(34,197,94,0.4)" : "rgba(56,189,248,0.35)"};">
+  <div class="pay-note" style="color:#e2e8f0;">
+    🔔 <b>Сповіщення у Telegram-бот:</b><br>
+    • <b>Вкладка #1</b> — безкоштовно для всіх користувачів<br>
+    • <b>Вкладки #2 та #3</b> — ${isVipNow ? '<span style="color:#4ade80; font-weight:800;">активні (VIP)</span>' : 'доступні з <b>VIP</b> (перші 3 дні — безкоштовний пробник)'}
+  </div>
+</div>
+`;
+body.innerHTML = `${cardsHtml}${addBtnHtml}${notifyInfoHtml}`;
+body.querySelectorAll("[data-tact='prov']").forEach((el) => {
+el.addEventListener("change", () => {
+const i = +el.dataset.i;
+const newProv = el.value === "toe" ? "toe" : "uz";
+userTabs[i].provider = newProv;
+userTabs[i].queue = newProv === "toe" ? "4.1" : "6(1)";
+saveUserTabs();
+renderProviderTabs();
+renderQueueMenu();
+render();
+renderTabsCfgModal();
+if (newProv === "toe" && getToeDaysArray().length === 0) tryDirectToeFetch();
+});
+});
+body.querySelectorAll("[data-tact='q']").forEach((el) => {
+el.addEventListener("change", () => {
+const i = +el.dataset.i;
+userTabs[i].queue = el.value;
+saveUserTabs();
+renderProviderTabs();
+renderQueueMenu();
+render();
+});
+});
+body.querySelectorAll("[data-tact='name']").forEach((el) => {
+el.addEventListener("input", () => {
+const i = +el.dataset.i;
+userTabs[i].name = el.value.trim().slice(0, 22);
+saveUserTabs();
+renderProviderTabs();
+});
+});
+body.querySelectorAll("[data-tact='del']").forEach((el) => {
+el.addEventListener("click", () => {
+const i = +el.dataset.i;
+if (userTabs.length <= 1) return;
+userTabs.splice(i, 1);
+if (activeTabIdx >= userTabs.length) activeTabIdx = userTabs.length - 1;
+saveUserTabs();
+renderProviderTabs();
+renderQueueMenu();
+render();
+renderTabsCfgModal();
+});
+});
+const addBtn = document.getElementById("addTabSlotBtn");
+if (addBtn) {
+addBtn.addEventListener("click", () => {
+if (userTabs.length >= 3) return;
+userTabs.push({ provider: "toe", queue: "4.1", name: "" });
+activeTabIdx = userTabs.length - 1;
+saveUserTabs();
+renderProviderTabs();
+renderQueueMenu();
+render();
+renderTabsCfgModal();
+if (getToeDaysArray().length === 0) tryDirectToeFetch();
+});
 }
 }
 function renderQueueMenu() {
@@ -1395,24 +1599,14 @@ setQueue(el.getAttribute("data-q"));
 });
 }
 function setQueue(q) {
-if (activeProvider === "toe") {
-if (!TOE_QUEUES.includes(q)) return;
-selectedToeQueue = q;
-localStorage.setItem("svitlo_selected_toe_queue", q);
-} else {
-if (!UZ_QUEUES.includes(q)) return;
-selectedUzQueue = q;
-localStorage.setItem("svitlo_selected_queue", q);
-}
+const curTab = getActiveTab();
+const qList = curTab.provider === "toe" ? TOE_QUEUES : UZ_QUEUES;
+if (!qList.includes(q)) return;
+curTab.queue = q;
+saveUserTabs();
+renderProviderTabs();
 renderQueueMenu();
 render();
-if (currentUser.id) {
-fbPatch(`users/${currentUser.id}`, {
-provider: activeProvider,
-queue: selectedUzQueue,
-toe_queue: selectedToeQueue
-}).catch(() => {});
-}
 }
 function ensureSelectedDay() {
 const daysArr = getActiveDaysArray();
@@ -2015,7 +2209,10 @@ async function tryDirectToeFetch() {
 async function loadData() {
 lastAutoReloadTs = Date.now();
 try {
-const res = await fetch(`data.json?t=${Date.now()}`, { cache: "no-store" });
+let res = await fetch(`data.json?t=${Date.now()}`, { cache: "no-store" });
+if (!res.ok) {
+res = await fetch(`data.json?t=${Date.now()}`, { cache: "no-store" });
+}
 if (res.ok) {
 appData = await res.json();
 ensureSelectedDay();
@@ -2164,10 +2361,11 @@ this.textContent = orig;
 });
 
 initAccessAndIdentity();
-updateProviderTabsUI();
+renderProviderTabs();
 renderQueueMenu();
-document.getElementById("provTabUz").addEventListener("click", () => switchProvider("uz"));
-document.getElementById("provTabToe").addEventListener("click", () => switchProvider("toe"));
+const tabsCfgModal = document.getElementById("tabsCfgModal");
+document.getElementById("tabsCfgCloseBtn").addEventListener("click", () => tabsCfgModal.classList.remove("open"));
+tabsCfgModal.addEventListener("click", (e) => { if (e.target === tabsCfgModal) tabsCfgModal.classList.remove("open"); });
 document.getElementById("queueSelectBtn").addEventListener("click", (e) => {
 e.stopPropagation();
 document.getElementById("queueMenu").classList.toggle("open");
