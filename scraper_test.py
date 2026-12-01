@@ -336,7 +336,7 @@ def parse_ternopil_html(html: str) -> list[dict]:
     seen_dates = set()
     months_pattern = "|".join(MONTHS_MAP.keys())
 
-def flush_empty_day_if_needed():
+    def flush_empty_day_if_needed():
         if current_date and current_date["date"] not in seen_dates:
             seen_dates.add(current_date["date"])
             parsed_days.append({
