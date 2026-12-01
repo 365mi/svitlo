@@ -336,6 +336,16 @@ def parse_ternopil_html(html: str) -> list[dict]:
     seen_dates = set()
     months_pattern = "|".join(MONTHS_MAP.keys())
 
+def flush_empty_day_if_needed():
+        if current_date and current_date["date"] not in seen_dates:
+            seen_dates.add(current_date["date"])
+            parsed_days.append({
+                "date": current_date["date"],
+                "day": current_date["day"],
+                "month": current_date["month"],
+                "slots_map": {q: [0] * 48 for q in ALL_QUEUES},
+            })
+
     for el in body.find_all(True):
         if el.find_parent("table"):
             continue
@@ -361,13 +371,14 @@ def parse_ternopil_html(html: str) -> list[dict]:
             in_ternopil = True
             continue
 
-        if in_ternopil:
+if in_ternopil:
             if (
                 "перелік адрес" in low
                 or "list of addresses" in low
                 or ("область" in low and "тернопільська" not in low)
                 or (("region" in low or "oblast" in low) and "ternopil" not in low)
             ):
+                flush_empty_day_if_needed()
                 in_ternopil = False
                 continue
 
