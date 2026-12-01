@@ -918,6 +918,8 @@ def handle_bot_starts(
         return last_update_id
 
     max_id = last_update_id
+    note_15m = "\n\n<i>⏳ Бот обробляє команди раз на 15 хв, а кнопка «Графік» зліва внизу працює миттєво.</i>"
+
     for upd in updates:
         uid_num = upd.get("update_id", 0)
         if uid_num > max_id:
@@ -961,6 +963,7 @@ def handle_bot_starts(
                 reply_txt = (
                     f"⚡ <b>Світло УЗ / ТОЕ • Графік відключень</b>\n\n"
                     f"👇 Натисніть кнопку нижче та оберіть свою чергу (УЗ або ТОЕ) — після цього ви автоматично отримуватимете графіки та сповіщення по ній:"
+                    f"{note_15m}"
                 )
                 _send_to_bot(token, chat_id, reply_txt, site_url, include_browser_btn=True)
                 continue
@@ -979,6 +982,7 @@ def handle_bot_starts(
                     f"<b>{r_dots}</b>\n\n"
                     f"✅ Сповіщення для вашої черги увімкнено!\n"
                     f"👇 Відкрийте живий таймер, щоб переглянути деталі або змінити чергу:"
+                    f"{note_15m}"
                 )
                 png = render_schedule_png(slots_cur, f"{prov_name} • Черга {q_sel}", f"Графік на {day_src['date']}")
                 _send_photo_to_bot(token, chat_id, png, reply_txt, site_url, include_browser_btn=True)
@@ -987,12 +991,14 @@ def handle_bot_starts(
                     f"⚡ <b>Світло УЗ / ТОЕ • Графік відключень</b>\n\n"
                     f"✅ Обрана черга: <b>{format_tab_label(user_tab)}</b>.\n"
                     f"👇 Натисніть кнопку нижче, щоб відкрити таймер:"
+                    f"{note_15m}"
                 )
                 _send_to_bot(token, chat_id, reply_txt, site_url, include_browser_btn=True)
         else:
             hint_txt = (
                 f"ℹ️ Бот не розпізнає текстові повідомлення.\n\n"
                 f"👇 Натисніть <b>«📊 Відкрити графік»</b> нижче, щоб обрати свою чергу (УЗ або ТОЕ) та переглянути розклад відключень:"
+                f"{note_15m}"
             )
             _send_to_bot(token, chat_id, hint_txt, site_url, include_browser_btn=True)
 
