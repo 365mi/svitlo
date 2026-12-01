@@ -336,7 +336,7 @@ def parse_ternopil_html(html: str) -> list[dict]:
     seen_dates = set()
     months_pattern = "|".join(MONTHS_MAP.keys())
 
-    def flush_empty_day_if_needed():
+def flush_empty_day_if_needed():
         if current_date and current_date["date"] not in seen_dates:
             seen_dates.add(current_date["date"])
             parsed_days.append({
@@ -371,7 +371,7 @@ def parse_ternopil_html(html: str) -> list[dict]:
             in_ternopil = True
             continue
 
-if in_ternopil:
+        if in_ternopil:
             if (
                 "перелік адрес" in low
                 or "list of addresses" in low
@@ -382,10 +382,11 @@ if in_ternopil:
                 in_ternopil = False
                 continue
 
-            m = re.search(rf"\b(\d{{1,2}})\s+({months_pattern})\b", low)
+m = re.search(rf"\b(\d{{1,2}})\s+({months_pattern})\b", low)
             if not m:
                 m2 = re.search(rf"\b({months_pattern})\s+(\d{{1,2}})\b", low)
                 if m2 and len(txt) <= 45:
+                    flush_empty_day_if_needed()
                     month_num = MONTHS_MAP[m2.group(1)]
                     day_num = int(m2.group(2))
                     current_date = {
@@ -394,6 +395,7 @@ if in_ternopil:
                         "month": month_num,
                     }
             elif len(txt) <= 45:
+                flush_empty_day_if_needed()
                 day_num = int(m.group(1))
                 month_num = MONTHS_MAP[m.group(2)]
                 current_date = {
@@ -401,6 +403,9 @@ if in_ternopil:
                     "day": day_num,
                     "month": month_num,
                 }
+
+    if in_ternopil:
+        flush_empty_day_if_needed()
 
     return parsed_days
 
