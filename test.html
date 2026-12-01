@@ -1288,6 +1288,13 @@ const vipInfo = getVipEntryInfo(remoteConfig.vip && remoteConfig.vip[u.id]);
 const vipBtn = vipInfo.active
 ? `<button class="adm-btn secondary" style="padding:3px 6px; font-size:10px; color:#4ade80;" onclick="quickAddVip('${u.id}')">+30д</button>`
 : `<button class="adm-btn secondary" style="padding:3px 6px; font-size:10px;" onclick="quickAddVip('${u.id}')">+VIP</button>`;
+const [seenDate, seenTime] = String(u.last_seen_str || "").trim().split(/\s+/);
+const seenBox = seenDate
+? `<div style="display:flex; flex-direction:column; align-items:flex-end; justify-content:center; line-height:1.15; font-size:10px; color:#94a3b8; margin-right:2px; flex-shrink:0;">
+<span>${escHtml(seenDate)}</span>
+<span>${escHtml(seenTime || "")}</span>
+</div>`
+: "";
 return `
 <div class="adm-user-item">
 <div style="min-width:0; flex:1;">
@@ -1298,10 +1305,11 @@ ${onDot}<span class="adm-num-tag">#${u.num || "?"}</span>${titleHtml} ${badge}
 📍 ${escHtml(u.city || "Україна")} • ⚡ УЗ ${escHtml(u.queue || "6(1)")} / ТОЕ ${escHtml(u.toe_queue || "4.1")}
 </div>
 <div class="adm-user-meta">
-ID: <b style="color:#cbd5e1;">${escHtml(u.id)}</b> • 📱 ${escHtml(u.device || "")} • 🕒 ${escHtml(u.last_seen_str || "")}
+ID: <b style="color:#cbd5e1;">${escHtml(u.id)}</b> • 📱 ${escHtml(u.device || "")}
 </div>
 </div>
 <div class="adm-actions-col">
+${seenBox}
 <button class="adm-btn secondary" style="padding:3px 6px; font-size:10.5px;" onclick="editUserNote('${u.id}')" title="Підписати">✏️</button>
 ${vipBtn}
 </div>
