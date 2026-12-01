@@ -709,7 +709,8 @@ if (toeTab) {
 selectedToeQueue = toeTab.queue;
 localStorage.setItem("svitlo_selected_toe_queue", selectedToeQueue);
 }
-if (typeof currentUser !== "undefined" && currentUser.id) {
+try {
+if (currentUser && currentUser.id) {
 fbPatch(`users/${currentUser.id}`, {
 provider: activeProvider,
 queue: selectedUzQueue,
@@ -717,6 +718,7 @@ toe_queue: selectedToeQueue,
 tabs: userTabs
 }).catch(() => {});
 }
+} catch (e) {}
 }
 let appData = null;
 let liveToeDays = null;
