@@ -25,9 +25,9 @@ jobs:
         run: pip install requests beautifulsoup4 pysocks
 
       - name: Run scraper
-        env:
-          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
-          BOT_TOKEN_2: ${{ secrets.BOT_TOKEN_2 }}
+env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN_2 }}
+          BOT_TOKEN_2: ${{ secrets.BOT_TOKEN }}
           CHAT_ID: ${{ secrets.CHAT_ID }}
           SITE_URL: ${{ secrets.SITE_URL }}
         run: python scraper.py
