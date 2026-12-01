@@ -652,7 +652,6 @@ def render_schedule_png(slots_48: list[int], title_line: str, date_line: str) ->
 
     c_on = (22, 163, 74)
     c_off = (220, 38, 38)
-    c_half = (234, 179, 8)
 
     for h in range(24):
         col = h % cols
@@ -671,8 +670,8 @@ def render_schedule_png(slots_48: list[int], title_line: str, date_line: str) ->
             draw.rounded_rectangle([x0, y0, x1, y1], radius=r_rad, fill=c_off)
         else:
             mid_x = (x0 + x1) // 2
-            left_col = c_half if s1 == 1 else c_on
-            right_col = c_half if s2 == 1 else c_on
+            left_col = c_off if s1 == 1 else c_on
+            right_col = c_off if s2 == 1 else c_on
             draw.rounded_rectangle([x0, y0, x1, y1], radius=r_rad, fill=right_col)
             draw.rectangle([x0 + r_rad, y0, mid_x, y1], fill=left_col)
             draw.pieslice([x0, y0, x0 + r_rad * 2, y0 + r_rad * 2], 180, 270, fill=left_col)
@@ -691,7 +690,6 @@ def render_schedule_png(slots_48: list[int], title_line: str, date_line: str) ->
     items_leg = [
         (c_on, "Є світло"),
         (c_off, "Немає світла"),
-        (c_half, "Пів години (30 хв)"),
     ]
     cx = 28
     for col_box, txt_l in items_leg:
@@ -709,14 +707,14 @@ def get_site_url() -> str:
     return "https://365mi.github.io/svitlo/test.html"
 
 
-def _build_inline_kb(site_url: str, chat_id: str, include_browser_btn: bool = False) -> dict:
+def _build_inline_kb(site_url: str, chat_id: str, include_browser_btn: bool = True) -> dict:
     is_gh = site_url.startswith("https://") and "github.io" in site_url
     kb = [
-        [{"text": "📊 Відкрити живий таймер", "web_app": {"url": site_url}}]
+        [{"text": "📊 Відкрити графік", "web_app": {"url": site_url}}]
         if is_gh
-        else [{"text": "📊 Відкрити живий таймер", "url": site_url}]
+        else [{"text": "📊 Відкрити графік", "url": site_url}]
     ]
-    if include_browser_btn and is_gh:
+    if is_gh:
         kb.append([{"text": "🌐 Відкрити сайт у браузері", "url": f"{site_url}?uid={chat_id}"}])
     return {"inline_keyboard": kb}
 
