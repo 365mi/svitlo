@@ -396,7 +396,7 @@ body.light-theme .adm-btn.secondary, body.light-theme .pay-copy-btn{background: 
 <button class="tool-btn" id="shareScheduleBtn" type="button">📤 Поділитися</button>
 </div>
 <div class="support-bar">
-<button class="sup-btn vip" id="openVipModalBtn" type="button">⭐ Без реклами + Бот • 30₴</button>
+<button class="sup-btn vip" id="openVipModalBtn" type="button">⭐ Без реклами + 3 черги • 30₴</button>
 <button class="sup-btn donate" id="openDonateModalBtn" type="button">☕ На каву / Розвиток</button>
 </div>
 <a class="bot-promo-btn" id="botPromoBtn" href="https://t.me/svitlo_te_61_bot" target="_blank" rel="noopener">
@@ -1095,7 +1095,7 @@ statusBox.style.display = "block";
 statusTxt.textContent = `✅ Ваш VIP без реклами активний ${info.label}`;
 } else {
 btn.classList.remove("active-vip");
-btn.textContent = "⭐ Без реклами + Бот • 30₴";
+btn.textContent = "⭐ Без реклами + 3 черги • 30₴";
 statusBox.style.display = "none";
 }
 }
@@ -1510,7 +1510,17 @@ ${qOpts}
 const addBtnHtml = userTabs.length < 3
 ? `<button class="adm-btn" id="addTabSlotBtn" type="button" style="width:100%; padding:9px;">+ Додати ще вкладку (макс. 3)</button>`
 : "";
-body.innerHTML = `${cardsHtml}${addBtnHtml}`;
+const isVipNow = isAdminUser || isCurrentUserVip();
+const notifyInfoHtml = `
+<div class="adm-card" style="border-color:${isVipNow ? "rgba(34,197,94,0.4)" : "rgba(56,189,248,0.35)"};">
+  <div class="pay-note" style="color:#e2e8f0;">
+    🔔 <b>Сповіщення у Telegram-бот:</b><br>
+    • <b>Вкладка #1</b> — безкоштовно для всіх користувачів<br>
+    • <b>Вкладки #2 та #3</b> — ${isVipNow ? '<span style="color:#4ade80; font-weight:800;">активні (VIP)</span>' : 'доступні з <b>VIP</b> (перші 3 дні — безкоштовний пробник)'}
+  </div>
+</div>
+`;
+body.innerHTML = `${cardsHtml}${addBtnHtml}${notifyInfoHtml}`;
 body.querySelectorAll("[data-tact='prov']").forEach((el) => {
 el.addEventListener("change", () => {
 const i = +el.dataset.i;
@@ -1597,50 +1607,6 @@ saveUserTabs();
 renderProviderTabs();
 renderQueueMenu();
 render();
-if (currentUser.id) {
-fbPatch(`users/${currentUser.id}`, {
-provider: activeProvider,
-queue: selectedUzQueue,
-toe_queue: selectedToeQueue
-}).catch(() => {});
-}
-}
-function renderQueueMenu() {
-const qList = getCurrentQueuesList();
-const curQ = getCurrentQueue();
-document.getElementById("queueSelectVal").textContent = curQ;
-const menu = document.getElementById("queueMenu");
-menu.innerHTML = qList.map((q) => {
-const active = q === curQ;
-return `<div class="queue-opt ${active ? 'active' : ''}" data-q="${q}"><span>${q}</span>${active ? '<span>✓</span>' : ''}</div>`;
-}).join("");
-menu.querySelectorAll(".queue-opt").forEach((el) => {
-el.addEventListener("click", (e) => {
-e.stopPropagation();
-menu.classList.remove("open");
-setQueue(el.getAttribute("data-q"));
-});
-});
-}
-function setQueue(q) {
-if (activeProvider === "toe") {
-if (!TOE_QUEUES.includes(q)) return;
-selectedToeQueue = q;
-localStorage.setItem("svitlo_selected_toe_queue", q);
-} else {
-if (!UZ_QUEUES.includes(q)) return;
-selectedUzQueue = q;
-localStorage.setItem("svitlo_selected_queue", q);
-}
-renderQueueMenu();
-render();
-if (currentUser.id) {
-fbPatch(`users/${currentUser.id}`, {
-provider: activeProvider,
-queue: selectedUzQueue,
-toe_queue: selectedToeQueue
-}).catch(() => {});
-}
 }
 function ensureSelectedDay() {
 const daysArr = getActiveDaysArray();
