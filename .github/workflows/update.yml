@@ -22,10 +22,10 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install requests beautifulsoup4 pysocks
+        run: pip install requests beautifulsoup4 pysocks Pillow
 
       - name: Run scraper
-env:
+        env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN_2 }}
           BOT_TOKEN_2: ${{ secrets.BOT_TOKEN }}
           CHAT_ID: ${{ secrets.CHAT_ID }}
