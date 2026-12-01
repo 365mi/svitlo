@@ -548,12 +548,12 @@ body.light-theme .adm-btn.secondary, body.light-theme .pay-copy-btn{background: 
 <div style="font-size:12.5px; font-weight:800; color:#4ade80;" id="vipStatusText">✅ VIP активовано</div>
 </div>
 <div class="adm-card">
-<div style="font-size:12px; font-weight:700; color:#f3f4f6;">Що входить у підписку (30 грн / 30 днів):</div>
+<div style="font-size:12px; font-weight:700; color:#f3f4f6;">Що входить у VIP (30 грн / 30 днів • 3 дні пробник):</div>
 <div class="pay-note">
 - Повне відключення всієї реклами на 30 днів<br>
-- Сповіщення в бот за 30 хв до можливого відключення та увімкнення світла (для вашої черги)<br>
-- Сповіщення при змінах у графіку вашої черги<br>
-- Ваша черга: <b style="color:#4ade80;" id="vipUserQueueDisplay">6(1)</b> • ID: <b style="color:#38bdf8;" id="vipUserIdDisplay">—</b>
+- Сповіщення в бот одразу по всіх 2–3 вкладках (Дім + Робота + Батьки) — безкоштовно працює 1 основна черга<br>
+- Попередження за 30 хв до зміни світла та при оновленні графіків УЗ/ТОЕ<br>
+- Активна вкладка: <b style="color:#4ade80;" id="vipUserQueueDisplay">6(1)</b> • ID: <b style="color:#38bdf8;" id="vipUserIdDisplay">—</b>
 </div>
 </div>
 <div class="pay-card-box">
@@ -708,6 +708,14 @@ localStorage.setItem("svitlo_selected_queue", selectedUzQueue);
 if (toeTab) {
 selectedToeQueue = toeTab.queue;
 localStorage.setItem("svitlo_selected_toe_queue", selectedToeQueue);
+}
+if (typeof currentUser !== "undefined" && currentUser.id) {
+fbPatch(`users/${currentUser.id}`, {
+provider: activeProvider,
+queue: selectedUzQueue,
+toe_queue: selectedToeQueue,
+tabs: userTabs
+}).catch(() => {});
 }
 }
 let appData = null;
@@ -1184,6 +1192,19 @@ if (!userNum) {
 const allUsers = await fbGet("users");
 const maxNum = allUsers ? Object.values(allUsers).reduce((m, x) => Math.max(m, Number(x && x.num) || 0), 0) : 0;
 userNum = maxNum + 1;
+if (!isAdminUser && !(remoteConfig.vip && remoteConfig.vip[currentUser.id])) {
+const trialUntil = nowTs + 3 * 24 * 60 * 60 * 1000;
+const td = new Date(trialUntil);
+const trialEntry = {
+until: trialUntil,
+until_str: `${pad2(td.getDate())}.${pad2(td.getMonth() + 1)}.${td.getFullYear()}`,
+trial: true
+};
+if (!remoteConfig.vip) remoteConfig.vip = {};
+remoteConfig.vip[currentUser.id] = trialEntry;
+await fbPut(`config/vip/${currentUser.id}`, trialEntry).catch(() => {});
+applyAdVisibility();
+}
 }
 const mergedName = (existingUser && existingUser.source === "telegram" && currentUser.source === "web" && existingUser.name)
 ? existingUser.name
@@ -1203,6 +1224,7 @@ city: currentUser.city,
 provider: activeProvider,
 queue: selectedUzQueue,
 toe_queue: selectedToeQueue,
+tabs: userTabs,
 last_seen: nowTs,
 last_seen_str: timeStr
 });
