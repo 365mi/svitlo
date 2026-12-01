@@ -1,3 +1,4 @@
+import io
 import json
 import os
 import re
@@ -9,14 +10,16 @@ from datetime import datetime, timedelta
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
-try:
-    import socks  # noqa: F401
-except ImportError:
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pysocks"], check=False)
+for pkg in ("pysocks", "Pillow"):
+    try:
+        __import__("socks" if pkg == "pysocks" else "PIL")
+    except ImportError:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", pkg], check=False)
 
 import requests
 import urllib3
 from bs4 import BeautifulSoup
+from PIL import Image, ImageDraw, ImageFont
 from requests.adapters import HTTPAdapter
 from urllib3.poolmanager import PoolManager
 
@@ -333,6 +336,16 @@ def parse_ternopil_html(html: str) -> list[dict]:
     seen_dates = set()
     months_pattern = "|".join(MONTHS_MAP.keys())
 
+    def flush_empty_day_if_needed():
+        if current_date and current_date["date"] not in seen_dates:
+            seen_dates.add(current_date["date"])
+            parsed_days.append({
+                "date": current_date["date"],
+                "day": current_date["day"],
+                "month": current_date["month"],
+                "slots_map": {q: [0] * 48 for q in ALL_QUEUES},
+            })
+
     for el in body.find_all(True):
         if el.find_parent("table"):
             continue
@@ -365,6 +378,7 @@ def parse_ternopil_html(html: str) -> list[dict]:
                 or ("область" in low and "тернопільська" not in low)
                 or (("region" in low or "oblast" in low) and "ternopil" not in low)
             ):
+                flush_empty_day_if_needed()
                 in_ternopil = False
                 continue
 
@@ -372,6 +386,7 @@ def parse_ternopil_html(html: str) -> list[dict]:
             if not m:
                 m2 = re.search(rf"\b({months_pattern})\s+(\d{{1,2}})\b", low)
                 if m2 and len(txt) <= 45:
+                    flush_empty_day_if_needed()
                     month_num = MONTHS_MAP[m2.group(1)]
                     day_num = int(m2.group(2))
                     current_date = {
@@ -380,6 +395,7 @@ def parse_ternopil_html(html: str) -> list[dict]:
                         "month": month_num,
                     }
             elif len(txt) <= 45:
+                flush_empty_day_if_needed()
                 day_num = int(m.group(1))
                 month_num = MONTHS_MAP[m.group(2)]
                 current_date = {
@@ -387,6 +403,9 @@ def parse_ternopil_html(html: str) -> list[dict]:
                     "day": day_num,
                     "month": month_num,
                 }
+
+    if in_ternopil:
+        flush_empty_day_if_needed()
 
     return parsed_days
 
@@ -603,36 +622,129 @@ def fetch_toe_all() -> tuple[list[dict], str]:
     return [], f"cf:{cf_last}"
 
 
+def _load_pil_font(size: int, bold: bool = True):
+    paths = [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+    ]
+    for p in paths:
+        if os.path.exists(p):
+            try:
+                return ImageFont.truetype(p, size=size)
+            except Exception:
+                pass
+    return ImageFont.load_default()
+
+
+def render_schedule_png(slots_48: list[int], title_line: str, date_line: str) -> bytes:
+    W, H = 760, 560
+    img = Image.new("RGB", (W, H), (14, 18, 26))
+    draw = ImageDraw.Draw(img)
+
+    f_title = _load_pil_font(26, bold=True)
+    f_sub = _load_pil_font(20, bold=False)
+    f_tile = _load_pil_font(25, bold=True)
+    f_leg = _load_pil_font(17, bold=False)
+
+    draw.text((28, 20), title_line, fill=(248, 250, 252), font=f_title)
+    draw.text((28, 54), date_line, fill=(148, 163, 184), font=f_sub)
+
+    off_slots = sum(1 for v in slots_48 if v == 1)
+    on_slots = 48 - off_slots
+    off_h = off_slots * 0.5
+    on_h = on_slots * 0.5
+    off_str = f"{int(off_h)} год" if off_h.is_integer() else f"{off_h:.1f} год"
+    on_str = f"{int(on_h)} год" if on_h.is_integer() else f"{on_h:.1f} год"
+    stat_txt = f"Є: {on_str}  |  Немає: {off_str}"
+    bbox_s = draw.textbbox((0, 0), stat_txt, font=f_sub)
+    draw.text((W - 28 - (bbox_s[2] - bbox_s[0]), 54), stat_txt, fill=(56, 189, 248), font=f_sub)
+
+    cols, rows = 4, 6
+    pad_x, top_y = 28, 96
+    gap_x, gap_y = 12, 12
+    tile_w = (W - pad_x * 2 - gap_x * (cols - 1)) // cols
+    tile_h = 58
+    r_rad = 12
+
+    c_on = (22, 163, 74)
+    c_off = (220, 38, 38)
+
+    for h in range(24):
+        col = h % cols
+        row = h // cols
+        x0 = pad_x + col * (tile_w + gap_x)
+        y0 = top_y + row * (tile_h + gap_y)
+        x1 = x0 + tile_w
+        y1 = y0 + tile_h
+
+        s1 = slots_48[h * 2] if h * 2 < len(slots_48) else 0
+        s2 = slots_48[h * 2 + 1] if h * 2 + 1 < len(slots_48) else 0
+
+        if s1 == 0 and s2 == 0:
+            draw.rounded_rectangle([x0, y0, x1, y1], radius=r_rad, fill=c_on)
+        elif s1 == 1 and s2 == 1:
+            draw.rounded_rectangle([x0, y0, x1, y1], radius=r_rad, fill=c_off)
+        else:
+            mid_x = (x0 + x1) // 2
+            left_col = c_off if s1 == 1 else c_on
+            right_col = c_off if s2 == 1 else c_on
+            draw.rounded_rectangle([x0, y0, x1, y1], radius=r_rad, fill=right_col)
+            draw.rectangle([x0 + r_rad, y0, mid_x, y1], fill=left_col)
+            draw.pieslice([x0, y0, x0 + r_rad * 2, y0 + r_rad * 2], 180, 270, fill=left_col)
+            draw.pieslice([x0, y1 - r_rad * 2, x0 + r_rad * 2, y1], 90, 180, fill=left_col)
+            draw.rectangle([x0, y0 + r_rad, x0 + r_rad, y1 - r_rad], fill=left_col)
+
+        lbl = f"{h:02d}:00"
+        tb = draw.textbbox((0, 0), lbl, font=f_tile)
+        tw, th = tb[2] - tb[0], tb[3] - tb[1]
+        tx = x0 + (tile_w - tw) // 2
+        ty = y0 + (tile_h - th) // 2 - 2
+        draw.text((tx + 1, ty + 2), lbl, fill=(0, 0, 0), font=f_tile)
+        draw.text((tx, ty), lbl, fill=(255, 255, 255), font=f_tile)
+
+    leg_y = top_y + rows * (tile_h + gap_y) + 8
+    items_leg = [
+        (c_on, "Є світло"),
+        (c_off, "Немає світла"),
+    ]
+    cx = 28
+    for col_box, txt_l in items_leg:
+        draw.rounded_rectangle([cx, leg_y + 2, cx + 18, leg_y + 20], radius=4, fill=col_box)
+        draw.text((cx + 26, leg_y), txt_l, fill=(203, 213, 225), font=f_leg)
+        tb_l = draw.textbbox((0, 0), txt_l, font=f_leg)
+        cx += 26 + (tb_l[2] - tb_l[0]) + 28
+
+    buf = io.BytesIO()
+    img.save(buf, format="PNG", optimize=True)
+    return buf.getvalue()
+
+
 def get_site_url() -> str:
-    custom = os.environ.get("SITE_URL", "").strip()
-    if custom:
-        return custom
-    repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
-    if "/" in repo:
-        owner, name = repo.split("/", 1)
-        return f"https://{owner}.github.io/{name}/"
     return "https://365mi.github.io/svitlo/"
 
 
-def _send_to_bot(token: str, chat_id: str, text: str, site_url: str, include_browser_btn: bool = True):
-    if not token or not chat_id:
-        return
-    api_url = f"https://api.telegram.org/bot{token}/sendMessage"
+def _build_inline_kb(site_url: str, chat_id: str, include_browser_btn: bool = True) -> dict:
     is_gh = site_url.startswith("https://") and "github.io" in site_url
     kb = [
         [{"text": "📊 Відкрити графік", "web_app": {"url": site_url}}]
         if is_gh
         else [{"text": "📊 Відкрити графік", "url": site_url}]
     ]
-    if include_browser_btn and is_gh:
+    if is_gh:
         kb.append([{"text": "🌐 Відкрити сайт у браузері", "url": f"{site_url}?uid={chat_id}"}])
+    return {"inline_keyboard": kb}
 
+
+def _send_to_bot(token: str, chat_id: str, text: str, site_url: str, include_browser_btn: bool = False):
+    if not token or not chat_id:
+        return
+    api_url = f"https://api.telegram.org/bot{token}/sendMessage"
     payload = {
         "chat_id": chat_id,
         "text": text,
         "parse_mode": "HTML",
         "disable_web_page_preview": True,
-        "reply_markup": {"inline_keyboard": kb},
+        "reply_markup": _build_inline_kb(site_url, chat_id, include_browser_btn),
     }
     try:
         r = requests.post(api_url, json=payload, timeout=15)
@@ -642,10 +754,32 @@ def _send_to_bot(token: str, chat_id: str, text: str, site_url: str, include_bro
         print(f"TG send error ({chat_id}): {type(e).__name__}")
 
 
-def send_telegram(text: str):
-    chat_id = os.environ.get("CHAT_ID", "").strip()
-    token_main = os.environ.get("BOT_TOKEN_2", "").strip()
-    _send_to_bot(token_main, chat_id, text, get_site_url())
+def _send_photo_to_bot(
+    token: str,
+    chat_id: str,
+    png_bytes: bytes,
+    caption: str,
+    site_url: str,
+    include_browser_btn: bool = False,
+):
+    if not token or not chat_id or not png_bytes:
+        return
+    api_url = f"https://api.telegram.org/bot{token}/sendPhoto"
+    data = {
+        "chat_id": chat_id,
+        "caption": caption[:1020],
+        "parse_mode": "HTML",
+        "reply_markup": json.dumps(_build_inline_kb(site_url, chat_id, include_browser_btn)),
+    }
+    files = {"photo": ("schedule.png", png_bytes, "image/png")}
+    try:
+        r = requests.post(api_url, data=data, files=files, timeout=20)
+        if r.status_code != 200:
+            print(f"TG photo failed ({chat_id}): {r.status_code} {r.text[:150]}")
+            _send_to_bot(token, chat_id, caption, site_url, include_browser_btn)
+    except Exception as e:
+        print(f"TG photo error ({chat_id}): {type(e).__name__}")
+        _send_to_bot(token, chat_id, caption, site_url, include_browser_btn)
 
 
 def format_ranges_column(ranges_list: list[str], prefix: str = "") -> str:
@@ -660,43 +794,87 @@ def format_ranges_dots(ranges_list: list[str]) -> str:
     return "\n".join(f"🔴 {r}" for r in ranges_list)
 
 
-def get_active_vip_users(now: datetime) -> dict[str, str]:
+def _normalize_user_tabs(u_info: dict) -> list[dict]:
+    raw_tabs = u_info.get("tabs")
+    clean_tabs = []
+    if isinstance(raw_tabs, list):
+        for t in raw_tabs[:3]:
+            if not isinstance(t, dict):
+                continue
+            prov = "toe" if t.get("provider") == "toe" else "uz"
+            q_list = TOE_QUEUES if prov == "toe" else ALL_QUEUES
+            q = t.get("queue")
+            if q not in q_list:
+                q = "4.1" if prov == "toe" else TARGET_QUEUE
+            name = str(t.get("name") or "").strip()[:22]
+            clean_tabs.append({"provider": prov, "queue": q, "name": name})
+
+    if not clean_tabs:
+        prov = "toe" if u_info.get("provider") == "toe" else "uz"
+        if prov == "toe":
+            tq = u_info.get("toe_queue")
+            q = tq if tq in TOE_QUEUES else "4.1"
+        else:
+            uq = u_info.get("queue")
+            q = uq if uq in ALL_QUEUES else TARGET_QUEUE
+        clean_tabs.append({"provider": prov, "queue": q, "name": ""})
+    return clean_tabs
+
+
+def get_bot_audience(now: datetime) -> dict[str, dict]:
     now_ms = int(now.timestamp() * 1000)
     try:
         r_vip = requests.get(f"{FIREBASE_URL}/config/vip.json", timeout=8)
         vip_map = r_vip.json() if r_vip.status_code == 200 else {}
         if not isinstance(vip_map, dict):
-            return {}
+            vip_map = {}
 
         r_users = requests.get(f"{FIREBASE_URL}/users.json", timeout=8)
         users_map = r_users.json() if r_users.status_code == 200 else {}
         if not isinstance(users_map, dict):
             users_map = {}
 
-        active_vips = {}
-        for uid, entry in vip_map.items():
+        r_subs = requests.get(f"{FIREBASE_URL}/bot_subscribers.json", timeout=8)
+        subs_map = r_subs.json() if r_subs.status_code == 200 else {}
+        if not isinstance(subs_map, dict):
+            subs_map = {}
+
+        all_ids = set(subs_map.keys()) | set(vip_map.keys())
+        for uid, u_obj in users_map.items():
+            if isinstance(u_obj, dict) and u_obj.get("source") == "telegram":
+                all_ids.add(uid)
+
+        audience = {}
+        for uid in all_ids:
             uid_str = str(uid).strip()
             if not uid_str.isdigit() or uid_str == ADMIN_ID:
                 continue
-            is_active = False
-            if entry is True:
-                is_active = True
-            elif isinstance(entry, dict) and entry.get("until", 0) > now_ms:
-                is_active = True
 
-            if is_active:
-                u_info = users_map.get(uid_str) or {}
-                q = u_info.get("queue", TARGET_QUEUE)
-                if q not in ALL_QUEUES:
-                    q = TARGET_QUEUE
-                active_vips[uid_str] = q
-        return active_vips
+            entry = vip_map.get(uid_str)
+            is_vip = False
+            if entry is True:
+                is_vip = True
+            elif isinstance(entry, dict) and entry.get("until", 0) > now_ms:
+                is_vip = True
+
+            u_info = users_map.get(uid_str) or {}
+            tabs = _normalize_user_tabs(u_info)
+            allowed_tabs = tabs if is_vip else tabs[:1]
+            audience[uid_str] = {"is_vip": is_vip, "tabs": allowed_tabs}
+        return audience
     except Exception:
         return {}
 
 
-def build_reminder_text(stage: str, ev_type: str, diff: int, t_str: str, q_label: str = "") -> str:
-    q_suffix = f" (Черга <b>{q_label}</b>)" if q_label else ""
+def format_tab_label(tab: dict) -> str:
+    prov_lbl = "ТОЕ" if tab["provider"] == "toe" else "УЗ"
+    if tab.get("name"):
+        return f"{tab['name']} ({prov_lbl} {tab['queue']})"
+    return f"{prov_lbl} • Черга {tab['queue']}"
+
+
+def build_reminder_text(stage: str, ev_type: str, diff: int, t_str: str, tab_label: str = "") -> str:
+    q_suffix = f" — <b>{tab_label}</b>" if tab_label else ""
     if stage == "1h":
         if ev_type == "off":
             return f"⏳ <b>Через {diff} хв (о {t_str})</b> заплановане відключення світла!{q_suffix}"
@@ -707,7 +885,14 @@ def build_reminder_text(stage: str, ev_type: str, diff: int, t_str: str, q_label
         return f"🟢 <b>Через {diff} хв (о {t_str})</b> має з'явитися світло згідно з графіком!{q_suffix}"
 
 
-def handle_bot_starts(token: str, last_update_id: int, d0: dict | None, site_url: str, now: datetime) -> int:
+def handle_bot_starts(
+    token: str,
+    last_update_id: int,
+    uz_day: dict | None,
+    toe_day: dict | None,
+    site_url: str,
+    now: datetime,
+) -> int:
     if not token:
         return last_update_id
     api_url = f"https://api.telegram.org/bot{token}/getUpdates"
@@ -748,55 +933,79 @@ def handle_bot_starts(token: str, last_update_id: int, d0: dict | None, site_url
             except Exception:
                 pass
 
-            if d0:
-                r_dots = format_ranges_dots(slots_to_ranges(d0["queues"][TARGET_QUEUE]["current"]))
+            user_tab = {"provider": "uz", "queue": TARGET_QUEUE, "name": ""}
+            try:
+                ru = requests.get(f"{FIREBASE_URL}/users/{chat_id}.json", timeout=5)
+                if ru.status_code == 200 and isinstance(ru.json(), dict):
+                    user_tab = _normalize_user_tabs(ru.json())[0]
+            except Exception:
+                pass
+
+            day_src = toe_day if user_tab["provider"] == "toe" else uz_day
+            q_sel = user_tab["queue"]
+            prov_name = "ТОЕ (Місто/Обл.)" if user_tab["provider"] == "toe" else "УЗ (Залізниця)"
+
+            if day_src and q_sel in day_src.get("queues", {}):
+                slots_cur = day_src["queues"][q_sel]["current"]
+                r_dots = format_ranges_dots(slots_to_ranges(slots_cur))
                 reply_txt = (
-                    f"📅 <b>{d0['date']}</b> • Черга <b>{TARGET_QUEUE}</b>\n\n"
+                    f"📅 <b>{day_src['date']}</b> • <b>{format_tab_label(user_tab)}</b>\n\n"
                     f"📋 <b>Актуальний графік відключень:</b>\n"
                     f"<b>{r_dots}</b>\n\n"
-                    f"🌐 Веб-версія: {site_url}\n"
-                    f"👇 Оберіть свою чергу та відкрийте таймер:"
+                    f"✅ Сповіщення для 1 черги увімкнено безкоштовно!\n"
+                    f"👇 Відкрийте живий таймер, щоб налаштувати до 3 вкладок:"
                 )
+                png = render_schedule_png(slots_cur, f"{prov_name} • Черга {q_sel}", f"Графік на {day_src['date']}")
+                _send_photo_to_bot(token, chat_id, png, reply_txt, site_url, include_browser_btn=True)
             else:
                 reply_txt = (
-                    f"⚡ <b>Світло УЗ/ТОЕ • Графік відключень</b>\n\n"
-                    f"🌐 Веб-версія: {site_url}\n"
-                    f"👇 Натисніть кнопку нижче, щоб переглянути графік:"
+                    f"⚡ <b>Світло УЗ / ТОЕ • Графік відключень</b>\n\n"
+                    f"✅ Сповіщення для 1 черги увімкнено безкоштовно!\n"
+                    f"👇 Натисніть кнопку нижче, щоб обрати чергу та відкрити таймер:"
                 )
-            _send_to_bot(token, chat_id, reply_txt, site_url, include_browser_btn=True)
+                _send_to_bot(token, chat_id, reply_txt, site_url, include_browser_btn=True)
 
     return max_id
 
 
 def main():
     now = datetime.now(KYIV_TZ)
-    prev_data = {"days": [], "notified": [], "last_update_id": 0}
+    prev_data = {"days": [], "toe_days": [], "notified": [], "last_update_id": 0, "last_update_id_2": 0}
     if os.path.exists(DATA_FILE):
         try:
             with open(DATA_FILE, "r", encoding="utf-8") as f:
                 prev_data = json.load(f)
         except Exception:
-            prev_data = {"days": [], "notified": [], "last_update_id": 0}
+            pass
 
     prev_by_date = {d["date"]: d for d in prev_data.get("days", [])}
+    prev_toe_by_date = {d["date"]: d for d in prev_data.get("toe_days", [])}
     notified = list(prev_data.get("notified", []))
     last_update_id = int(prev_data.get("last_update_id", 0) or 0)
+    last_update_id_2 = int(prev_data.get("last_update_id_2", 0) or 0)
 
-    ua_pool = get_ua_proxies()
+    ua_pool = get_ua_proxies(prev_data.get("working_toe_proxies"))
     raw_content, status_info, _ = fetch_content(ua_pool)
     parsed = parse_ternopil_html(raw_content) if raw_content else []
     toe_parsed, toe_status = fetch_toe_all()
     toe_ok = bool(toe_parsed)
 
-    active_vips = get_active_vip_users(now)
-    vip_alerts: list[tuple[str, str]] = []
+    audience = get_bot_audience(now)
+    user_events: dict[str, list[dict]] = {}
+
+    def push_user_event(uid: str, tab: dict, date_str: str, header_txt: str, slots_arr: list[int], is_change: bool = True):
+        user_events.setdefault(uid, []).append({
+            "tab": tab,
+            "date": date_str,
+            "header": header_txt,
+            "slots": slots_arr,
+            "is_change": is_change,
+        })
 
     days_map = {}
     for d in prev_data.get("days", []):
         if not is_too_old(d["day"], d["month"], now):
             days_map[d["date"]] = d
-
-    alerts = []
 
     if parsed:
         for item in parsed:
@@ -818,7 +1027,6 @@ def main():
             new_61 = queues_out[TARGET_QUEUE]["current"]
             old_61 = old_queues.get(TARGET_QUEUE, {}).get("current")
             ranges_list = slots_to_ranges(new_61)
-            ranges_col = format_ranges_column(ranges_list)
 
             if old_61 is None:
                 history_log.append({
@@ -828,18 +1036,9 @@ def main():
                     "added_light": [],
                     "ranges": ranges_list,
                 })
-                if not is_past_day(item["day"], item["month"], now):
-                    alerts.append(
-                        f"📅 <b>Новий графік на {d_label}</b> (Черга {TARGET_QUEUE})\n\n"
-                        f"📋 <b>Актуальний графік:</b>\n"
-                        f"<b>{ranges_col}</b>"
-                    )
             elif old_61 != new_61:
-                removed_light = [1 if (new_61[i] == 1 and old_61[i] == 0) else 0 for i in range(48)]
-                added_light = [1 if (new_61[i] == 0 and old_61[i] == 1) else 0 for i in range(48)]
-                rem_r = slots_to_ranges(removed_light)
-                add_r = slots_to_ranges(added_light)
-
+                rem_r = slots_to_ranges([1 if (new_61[i] == 1 and old_61[i] == 0) else 0 for i in range(48)])
+                add_r = slots_to_ranges([1 if (new_61[i] == 0 and old_61[i] == 1) else 0 for i in range(48)])
                 history_log.append({
                     "time": now.strftime("%H:%M"),
                     "type": "update",
@@ -848,50 +1047,38 @@ def main():
                     "ranges": ranges_list,
                 })
 
-                if not is_past_day(item["day"], item["month"], now):
-                    diff_blocks = []
-                    if rem_r:
-                        diff_blocks.append(
-                            f"🔴 <b>Додали відключення:</b>\n<b>{format_ranges_column(rem_r, '-')}</b>"
-                        )
-                    if add_r:
-                        diff_blocks.append(
-                            f"🟢 <b>Скасували відключення:</b>\n<b>{format_ranges_column(add_r, '+')}</b>"
-                        )
-                    diff_txt = "\n".join(diff_blocks)
-                    alerts.append(
-                        f"⚠️ <b>Зміни у графіку на {d_label}</b> (Черга {TARGET_QUEUE})\n"
-                        f"{diff_txt}\n\n"
-                        f"📋 <b>Актуальний графік:</b>\n"
-                        f"<b>{ranges_col}</b>"
-                    )
+            if not is_past_day(item["day"], item["month"], now) and audience:
+                for uid, u_info in audience.items():
+                    for tab in u_info["tabs"]:
+                        if tab["provider"] != "uz":
+                            continue
+                        q = tab["queue"]
+                        new_q = queues_out[q]["current"]
+                        old_q = old_queues.get(q, {}).get("current")
+                        t_lbl = format_tab_label(tab)
+                        q_dots = format_ranges_dots(slots_to_ranges(new_q))
 
-            if not is_past_day(item["day"], item["month"], now) and active_vips:
-                for vip_uid, vip_q in active_vips.items():
-                    new_vq = queues_out[vip_q]["current"]
-                    old_vq = old_queues.get(vip_q, {}).get("current")
-                    vq_dots = format_ranges_dots(slots_to_ranges(new_vq))
-                    if old_vq is None:
-                        vip_alerts.append((
-                            vip_uid,
-                            f"📅 <b>Новий графік на {d_label}</b> (Черга <b>{vip_q}</b>)\n\n"
-                            f"📋 <b>Актуальний графік:</b>\n<b>{vq_dots}</b>"
-                        ))
-                    elif old_vq != new_vq:
-                        v_rem = slots_to_ranges([1 if (new_vq[i] == 1 and old_vq[i] == 0) else 0 for i in range(48)])
-                        v_add = slots_to_ranges([1 if (new_vq[i] == 0 and old_vq[i] == 1) else 0 for i in range(48)])
-                        v_blocks = []
-                        if v_rem:
-                            v_blocks.append(f"🔴 <b>Додали відключення:</b>\n<b>{format_ranges_column(v_rem, '-')}</b>")
-                        if v_add:
-                            v_blocks.append(f"🟢 <b>Скасували відключення:</b>\n<b>{format_ranges_column(v_add, '+')}</b>")
-                        v_diff = "\n".join(v_blocks)
-                        vip_alerts.append((
-                            vip_uid,
-                            f"⚠️ <b>Зміни у графіку на {d_label}</b> (Черга <b>{vip_q}</b>)\n"
-                            f"{v_diff}\n\n"
-                            f"📋 <b>Актуальний графік:</b>\n<b>{vq_dots}</b>"
-                        ))
+                        if old_q is None:
+                            msg_h = (
+                                f"📅 <b>Новий графік на {d_label}</b> ({t_lbl})\n"
+                                f"📋 <b>Актуальний графік:</b>\n<b>{q_dots}</b>"
+                            )
+                            push_user_event(uid, tab, d_label, msg_h, new_q, is_change=True)
+                        elif old_q != new_q:
+                            v_rem = slots_to_ranges([1 if (new_q[i] == 1 and old_q[i] == 0) else 0 for i in range(48)])
+                            v_add = slots_to_ranges([1 if (new_q[i] == 0 and old_q[i] == 1) else 0 for i in range(48)])
+                            v_blocks = []
+                            if v_rem:
+                                v_blocks.append(f"🔴 <b>Додали відключення:</b>\n<b>{format_ranges_column(v_rem, '-')}</b>")
+                            if v_add:
+                                v_blocks.append(f"🟢 <b>Скасували відключення:</b>\n<b>{format_ranges_column(v_add, '+')}</b>")
+                            v_diff = "\n".join(v_blocks)
+                            msg_h = (
+                                f"⚠️ <b>Зміни у графіку на {d_label}</b> ({t_lbl})\n"
+                                f"{v_diff}\n\n"
+                                f"📋 <b>Актуальний графік:</b>\n<b>{q_dots}</b>"
+                            )
+                            push_user_event(uid, tab, d_label, msg_h, new_q, is_change=True)
 
             days_map[d_label] = {
                 "date": d_label,
@@ -909,78 +1096,6 @@ def main():
         key=lambda x: resolve_day_date(x["day"], x["month"], now),
     )
 
-    today_label = f"{now.day} {MONTHS_UA[now.month - 1]}"
-    today_obj = next((d for d in out_days if d["date"] == today_label), None)
-    if today_obj:
-        now_mins = now.hour * 60 + now.minute
-
-        cur_61 = today_obj["queues"][TARGET_QUEUE]["current"]
-        for idx in range(48):
-            prev_val = cur_61[idx - 1] if idx > 0 else 0
-            cur_val = cur_61[idx]
-            if cur_val != prev_val:
-                event_mins = idx * 30
-                diff = event_mins - now_mins
-                t_str = slot_to_str(idx)
-                ev_type = "off" if cur_val == 1 else "on"
-                if 36 <= diff <= 65:
-                    n_key = f"{today_label}_{ev_type}_{t_str}_1h"
-                    if n_key not in notified:
-                        notified.append(n_key)
-                        alerts.append(build_reminder_text("1h", ev_type, diff, t_str))
-                elif 3 <= diff <= 35:
-                    n_key = f"{today_label}_{ev_type}_{t_str}_30m"
-                    if n_key not in notified:
-                        notified.append(n_key)
-                        alerts.append(build_reminder_text("30m", ev_type, diff, t_str))
-
-        for vip_uid, vip_q in active_vips.items():
-            cur_vq = today_obj["queues"][vip_q]["current"]
-            for idx in range(48):
-                prev_val = cur_vq[idx - 1] if idx > 0 else 0
-                cur_val = cur_vq[idx]
-                if cur_val != prev_val:
-                    event_mins = idx * 30
-                    diff = event_mins - now_mins
-                    t_str = slot_to_str(idx)
-                    ev_type = "off" if cur_val == 1 else "on"
-                    if 36 <= diff <= 65:
-                        n_key = f"vip_{vip_uid}_{today_label}_{ev_type}_{t_str}_1h"
-                        if n_key not in notified:
-                            notified.append(n_key)
-                            vip_alerts.append((vip_uid, build_reminder_text("1h", ev_type, diff, t_str, vip_q)))
-                    elif 3 <= diff <= 35:
-                        n_key = f"vip_{vip_uid}_{today_label}_{ev_type}_{t_str}_30m"
-                        if n_key not in notified:
-                            notified.append(n_key)
-                            vip_alerts.append((vip_uid, build_reminder_text("30m", ev_type, diff, t_str, vip_q)))
-
-    site_url = get_site_url()
-    token_main = os.environ.get("BOT_TOKEN_2", "").strip()
-
-    for a in alerts:
-        send_telegram(a)
-
-    for vip_uid, v_msg in vip_alerts:
-        _send_to_bot(token_main, vip_uid, v_msg, site_url)
-
-    if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
-        test_msg = (
-            f"✅ <b>Оновлення основи УЗ / ТОЕ виконано</b>\n"
-            f"• УЗ: {'✅ ' + status_info if source_ok else '⚠️ кеш (' + status_info + ')'}\n"
-            f"• ТОЕ: {'✅ ' + toe_status if toe_ok else '⚠️ кеш (' + toe_status + ')'}"
-        )
-        _send_to_bot(
-            token_main,
-            os.environ.get("CHAT_ID", "").strip(),
-            test_msg,
-            site_url,
-        )
-
-    d_for_start = today_obj or (out_days[-1] if out_days else None)
-    new_last_update_id = handle_bot_starts(token_main, last_update_id, d_for_start, site_url, now)
-
-    prev_toe_by_date = {d["date"]: d for d in prev_data.get("toe_days", [])}
     toe_days_map = {}
     for d in prev_data.get("toe_days", []):
         if not is_too_old(d["day"], d["month"], now):
@@ -1007,6 +1122,41 @@ def main():
                 else:
                     t_queues_out[q] = {"baseline": [0] * 48, "current": [0] * 48}
 
+            if not is_past_day(item["day"], item["month"], now) and audience:
+                for uid, u_info in audience.items():
+                    for tab in u_info["tabs"]:
+                        if tab["provider"] != "toe":
+                            continue
+                        q = tab["queue"]
+                        if q not in loaded_q:
+                            continue
+                        new_q = t_queues_out[q]["current"]
+                        old_q = old_t_queues.get(q, {}).get("current")
+                        t_lbl = format_tab_label(tab)
+                        q_dots = format_ranges_dots(slots_to_ranges(new_q))
+
+                        if old_q is None:
+                            msg_h = (
+                                f"📅 <b>Новий графік на {d_label}</b> ({t_lbl})\n"
+                                f"📋 <b>Актуальний графік:</b>\n<b>{q_dots}</b>"
+                            )
+                            push_user_event(uid, tab, d_label, msg_h, new_q, is_change=True)
+                        elif old_q != new_q:
+                            v_rem = slots_to_ranges([1 if (new_q[i] == 1 and old_q[i] == 0) else 0 for i in range(48)])
+                            v_add = slots_to_ranges([1 if (new_q[i] == 0 and old_q[i] == 1) else 0 for i in range(48)])
+                            v_blocks = []
+                            if v_rem:
+                                v_blocks.append(f"🔴 <b>Додали відключення:</b>\n<b>{format_ranges_column(v_rem, '-')}</b>")
+                            if v_add:
+                                v_blocks.append(f"🟢 <b>Скасували відключення:</b>\n<b>{format_ranges_column(v_add, '+')}</b>")
+                            v_diff = "\n".join(v_blocks)
+                            msg_h = (
+                                f"⚠️ <b>Зміни у графіку на {d_label}</b> ({t_lbl})\n"
+                                f"{v_diff}\n\n"
+                                f"📋 <b>Актуальний графік:</b>\n<b>{q_dots}</b>"
+                            )
+                            push_user_event(uid, tab, d_label, msg_h, new_q, is_change=True)
+
             toe_days_map[d_label] = {
                 "date": d_label,
                 "day": item["day"],
@@ -1022,6 +1172,87 @@ def main():
         key=lambda x: resolve_day_date(x["day"], x["month"], now),
     )[-3:]
 
+    today_label = f"{now.day} {MONTHS_UA[now.month - 1]}"
+    today_uz_obj = next((d for d in out_days if d["date"] == today_label), None)
+    today_toe_obj = next((d for d in out_toe_days if d["date"] == today_label), None)
+    now_mins = now.hour * 60 + now.minute
+
+    for uid, u_info in audience.items():
+        for tab in u_info["tabs"]:
+            prov = tab["provider"]
+            q = tab["queue"]
+            day_obj = today_toe_obj if prov == "toe" else today_uz_obj
+            if not day_obj or q not in day_obj.get("queues", {}):
+                continue
+            cur_q = day_obj["queues"][q]["current"]
+            t_lbl = format_tab_label(tab)
+            for idx in range(48):
+                prev_val = cur_q[idx - 1] if idx > 0 else 0
+                cur_val = cur_q[idx]
+                if cur_val != prev_val:
+                    event_mins = idx * 30
+                    diff = event_mins - now_mins
+                    t_str = slot_to_str(idx)
+                    ev_type = "off" if cur_val == 1 else "on"
+                    if 36 <= diff <= 65:
+                        n_key = f"u_{uid}_{prov}_{q}_{today_label}_{ev_type}_{t_str}_1h"
+                        if n_key not in notified:
+                            notified.append(n_key)
+                            push_user_event(uid, tab, today_label, build_reminder_text("1h", ev_type, diff, t_str, t_lbl), cur_q, is_change=False)
+                    elif 3 <= diff <= 35:
+                        n_key = f"u_{uid}_{prov}_{q}_{today_label}_{ev_type}_{t_str}_30m"
+                        if n_key not in notified:
+                            notified.append(n_key)
+                            push_user_event(uid, tab, today_label, build_reminder_text("30m", ev_type, diff, t_str, t_lbl), cur_q, is_change=False)
+
+    site_url = get_site_url()
+    token_main = os.environ.get("BOT_TOKEN", "").strip()
+    token_test = os.environ.get("BOT_TOKEN_2", "").strip()
+    active_bot_token = token_main or token_test
+
+    png_cache: dict[str, bytes] = {}
+    for uid, ev_list in user_events.items():
+        if not ev_list:
+            continue
+        combined_text = "\n\n━━━━━━━━━━━━━━\n\n".join(ev["header"] for ev in ev_list)
+        change_ev = next((ev for ev in ev_list if ev["is_change"]), None)
+        if change_ev:
+            t_obj = change_ev["tab"]
+            c_key = f"{t_obj['provider']}_{t_obj['queue']}_{change_ev['date']}"
+            if c_key not in png_cache:
+                prov_full = "ТОЕ (Місто/Обл.)" if t_obj["provider"] == "toe" else "УЗ (Залізниця)"
+                png_cache[c_key] = render_schedule_png(
+                    change_ev["slots"],
+                    f"{prov_full} • Черга {t_obj['queue']}",
+                    f"Графік на {change_ev['date']}",
+                )
+            _send_photo_to_bot(active_bot_token, uid, png_cache[c_key], combined_text, site_url)
+        else:
+            _send_to_bot(active_bot_token, uid, combined_text, site_url)
+
+    if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
+        test_msg = (
+            f"🧪 <b>Тест УЗ / ТОЕ виконано</b>\n"
+            f"• УЗ: {'✅ ' + status_info if source_ok else '⚠️ кеш (' + status_info + ')'}\n"
+            f"• ТОЕ: {'✅ ' + toe_status if toe_ok else '⚠️ кеш (' + toe_status + ')'}\n"
+            f"• Активних підписників бота: <b>{len(audience)}</b>"
+        )
+        sample_day = today_uz_obj or (out_days[-1] if out_days else None)
+        if sample_day and TARGET_QUEUE in sample_day.get("queues", {}):
+            png_test = render_schedule_png(
+                sample_day["queues"][TARGET_QUEUE]["current"],
+                f"УЗ (Залізниця) • Черга {TARGET_QUEUE}",
+                f"Графік на {sample_day['date']}",
+            )
+            _send_photo_to_bot(active_bot_token, ADMIN_ID, png_test, test_msg, site_url)
+        else:
+            _send_to_bot(active_bot_token, ADMIN_ID, test_msg, site_url)
+
+    d_uz_start = today_uz_obj or (out_days[-1] if out_days else None)
+    d_toe_start = today_toe_obj or (out_toe_days[-1] if out_toe_days else None)
+    new_last_update_id = handle_bot_starts(token_main, last_update_id, d_uz_start, d_toe_start, site_url, now)
+    new_last_update_id_2 = handle_bot_starts(token_test, last_update_id_2, d_uz_start, d_toe_start, site_url, now)
+
     result = {
         "updated_at": now.isoformat(timespec="seconds"),
         "updated_str": now.strftime("%d.%m %H:%M"),
@@ -1030,7 +1261,8 @@ def main():
         "toe_ok": toe_ok,
         "toe_info": toe_status,
         "last_update_id": new_last_update_id,
-        "notified": notified[-180:],
+        "last_update_id_2": new_last_update_id_2,
+        "notified": notified[-300:],
         "days": out_days,
         "toe_days": out_toe_days,
     }
