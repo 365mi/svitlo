@@ -795,6 +795,8 @@ def format_ranges_dots(ranges_list: list[str]) -> str:
 
 
 def _normalize_user_tabs(u_info: dict) -> list[dict]:
+    if not isinstance(u_info, dict) or not u_info:
+        return []
     raw_tabs = u_info.get("tabs")
     clean_tabs = []
     if isinstance(raw_tabs, list):
@@ -805,19 +807,27 @@ def _normalize_user_tabs(u_info: dict) -> list[dict]:
             q_list = TOE_QUEUES if prov == "toe" else ALL_QUEUES
             q = t.get("queue")
             if q not in q_list:
-                q = "4.1" if prov == "toe" else TARGET_QUEUE
+                continue
             name = str(t.get("name") or "").strip()[:22]
             clean_tabs.append({"provider": prov, "queue": q, "name": name})
 
     if not clean_tabs:
-        prov = "toe" if u_info.get("provider") == "toe" else "uz"
+        prov = u_info.get("provider")
         if prov == "toe":
             tq = u_info.get("toe_queue")
-            q = tq if tq in TOE_QUEUES else "4.1"
+            if tq in TOE_QUEUES:
+                clean_tabs.append({"provider": "toe", "queue": tq, "name": ""})
+        elif prov == "uz":
+            uq = u_info.get("queue")
+            if uq in ALL_QUEUES:
+                clean_tabs.append({"provider": "uz", "queue": uq, "name": ""})
         else:
             uq = u_info.get("queue")
-            q = uq if uq in ALL_QUEUES else TARGET_QUEUE
-        clean_tabs.append({"provider": prov, "queue": q, "name": ""})
+            tq = u_info.get("toe_queue")
+            if uq in ALL_QUEUES:
+                clean_tabs.append({"provider": "uz", "queue": uq, "name": ""})
+            elif tq in TOE_QUEUES:
+                clean_tabs.append({"provider": "toe", "queue": tq, "name": ""})
     return clean_tabs
 
 
@@ -850,6 +860,11 @@ def get_bot_audience(now: datetime) -> dict[str, dict]:
             if not uid_str.isdigit() or uid_str == ADMIN_ID:
                 continue
 
+            u_info = users_map.get(uid_str) or {}
+            tabs = _normalize_user_tabs(u_info)
+            if not tabs:
+                continue
+
             entry = vip_map.get(uid_str)
             is_vip = False
             if entry is True:
@@ -857,8 +872,6 @@ def get_bot_audience(now: datetime) -> dict[str, dict]:
             elif isinstance(entry, dict) and entry.get("until", 0) > now_ms:
                 is_vip = True
 
-            u_info = users_map.get(uid_str) or {}
-            tabs = _normalize_user_tabs(u_info)
             allowed_tabs = tabs if is_vip else tabs[:1]
             audience[uid_str] = {"is_vip": is_vip, "tabs": allowed_tabs}
         return audience
@@ -915,7 +928,10 @@ def handle_bot_starts(
         chat = msg.get("chat") or {}
         chat_id = str(chat.get("id", ""))
 
-        if chat_id and txt.startswith("/start"):
+        if not chat_id or not txt:
+            continue
+
+        if txt.startswith("/start"):
             name = " ".join(filter(None, [chat.get("first_name"), chat.get("last_name")])) or "Користувач"
             username = f"@{chat['username']}" if chat.get("username") else ""
             try:
@@ -933,14 +949,23 @@ def handle_bot_starts(
             except Exception:
                 pass
 
-            user_tab = {"provider": "uz", "queue": TARGET_QUEUE, "name": ""}
+            user_tabs = []
             try:
                 ru = requests.get(f"{FIREBASE_URL}/users/{chat_id}.json", timeout=5)
                 if ru.status_code == 200 and isinstance(ru.json(), dict):
-                    user_tab = _normalize_user_tabs(ru.json())[0]
+                    user_tabs = _normalize_user_tabs(ru.json())
             except Exception:
                 pass
 
+            if not user_tabs:
+                reply_txt = (
+                    f"⚡ <b>Світло УЗ / ТОЕ • Графік відключень</b>\n\n"
+                    f"👇 Натисніть кнопку нижче та оберіть свою чергу (УЗ або ТОЕ) — після цього ви автоматично отримуватимете графіки та сповіщення по ній:"
+                )
+                _send_to_bot(token, chat_id, reply_txt, site_url, include_browser_btn=True)
+                continue
+
+            user_tab = user_tabs[0]
             day_src = toe_day if user_tab["provider"] == "toe" else uz_day
             q_sel = user_tab["queue"]
             prov_name = "ТОЕ (Місто/Обл.)" if user_tab["provider"] == "toe" else "УЗ (Залізниця)"
@@ -952,18 +977,24 @@ def handle_bot_starts(
                     f"📅 <b>{day_src['date']}</b> • <b>{format_tab_label(user_tab)}</b>\n\n"
                     f"📋 <b>Актуальний графік відключень:</b>\n"
                     f"<b>{r_dots}</b>\n\n"
-                    f"✅ Сповіщення для 1 черги увімкнено безкоштовно!\n"
-                    f"👇 Відкрийте живий таймер, щоб налаштувати до 3 вкладок:"
+                    f"✅ Сповіщення для вашої черги увімкнено!\n"
+                    f"👇 Відкрийте живий таймер, щоб переглянути деталі або змінити чергу:"
                 )
                 png = render_schedule_png(slots_cur, f"{prov_name} • Черга {q_sel}", f"Графік на {day_src['date']}")
                 _send_photo_to_bot(token, chat_id, png, reply_txt, site_url, include_browser_btn=True)
             else:
                 reply_txt = (
                     f"⚡ <b>Світло УЗ / ТОЕ • Графік відключень</b>\n\n"
-                    f"✅ Сповіщення для 1 черги увімкнено безкоштовно!\n"
-                    f"👇 Натисніть кнопку нижче, щоб обрати чергу та відкрити таймер:"
+                    f"✅ Обрана черга: <b>{format_tab_label(user_tab)}</b>.\n"
+                    f"👇 Натисніть кнопку нижче, щоб відкрити таймер:"
                 )
                 _send_to_bot(token, chat_id, reply_txt, site_url, include_browser_btn=True)
+        else:
+            hint_txt = (
+                f"ℹ️ Бот не розпізнає текстові повідомлення.\n\n"
+                f"👇 Натисніть <b>«📊 Відкрити графік»</b> нижче, щоб обрати свою чергу (УЗ або ТОЕ) та переглянути розклад відключень:"
+            )
+            _send_to_bot(token, chat_id, hint_txt, site_url, include_browser_btn=True)
 
     return max_id
 
