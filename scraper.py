@@ -857,7 +857,7 @@ def get_bot_audience(now: datetime) -> dict[str, dict]:
         audience = {}
         for uid in all_ids:
             uid_str = str(uid).strip()
-            if not uid_str.isdigit() or uid_str == ADMIN_ID:
+            if not uid_str.isdigit():
                 continue
 
             u_info = users_map.get(uid_str) or {}
