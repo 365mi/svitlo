@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-03T12:35:03+02:00",
-  "updated_str": "03.12 12:35",
+  "updated_at": "2026-12-03T13:01:46+02:00",
+  "updated_str": "03.12 13:01",
   "source_ok": true,
   "fetch_info": "ua_socks4",
   "toe_ok": true,
   "toe_info": "cf_worker(1d,12/12q)",
-  "last_update_id": 476600548,
-  "last_update_id_2": 0,
+  "last_update_id": 476600549,
+  "last_update_id_2": 412351425,
   "notified": [
     "24 листопада_on_19:30",
     "25 листопада_off_12:00",
