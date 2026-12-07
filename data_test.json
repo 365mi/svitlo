@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-07T02:18:28+02:00",
-  "updated_str": "07.12 02:18",
+  "updated_at": "2026-12-07T03:55:31+02:00",
+  "updated_str": "07.12 03:55",
   "source_ok": true,
-  "fetch_info": "ua_socks5h",
+  "fetch_info": "ua_socks4",
   "toe_ok": true,
   "toe_info": "cf_worker(1d,12/12q)",
   "last_update_id": 412351425,
