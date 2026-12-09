@@ -371,7 +371,7 @@ def parse_ternopil_html(html: str) -> list[dict]:
             in_ternopil = True
             continue
 
-        if in_ternopil:
+if in_ternopil:
             if (
                 "перелік адрес" in low
                 or "list of addresses" in low
@@ -380,29 +380,29 @@ def parse_ternopil_html(html: str) -> list[dict]:
             ):
                 flush_empty_day_if_needed()
                 in_ternopil = False
+                current_date = None
                 continue
 
+            new_day, new_month = None, None
             m = re.search(rf"\b(\d{{1,2}})\s+({months_pattern})\b", low)
-            if not m:
+            if m and len(txt) <= 45:
+                new_day = int(m.group(1))
+                new_month = MONTHS_MAP[m.group(2)]
+            else:
                 m2 = re.search(rf"\b({months_pattern})\s+(\d{{1,2}})\b", low)
                 if m2 and len(txt) <= 45:
+                    new_month = MONTHS_MAP[m2.group(1)]
+                    new_day = int(m2.group(2))
+
+            if new_day and new_month:
+                new_label = f"{new_day} {MONTHS_UA[new_month - 1]}"
+                if not current_date or current_date["date"] != new_label:
                     flush_empty_day_if_needed()
-                    month_num = MONTHS_MAP[m2.group(1)]
-                    day_num = int(m2.group(2))
                     current_date = {
-                        "date": f"{day_num} {MONTHS_UA[month_num - 1]}",
-                        "day": day_num,
-                        "month": month_num,
+                        "date": new_label,
+                        "day": new_day,
+                        "month": new_month,
                     }
-            elif len(txt) <= 45:
-                flush_empty_day_if_needed()
-                day_num = int(m.group(1))
-                month_num = MONTHS_MAP[m.group(2)]
-                current_date = {
-                    "date": f"{day_num} {MONTHS_UA[month_num - 1]}",
-                    "day": day_num,
-                    "month": month_num,
-                }
 
     if in_ternopil:
         flush_empty_day_if_needed()
