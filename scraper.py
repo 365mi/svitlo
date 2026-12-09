@@ -371,7 +371,7 @@ def parse_ternopil_html(html: str) -> list[dict]:
             in_ternopil = True
             continue
 
-if in_ternopil:
+        if in_ternopil:
             if (
                 "перелік адрес" in low
                 or "list of addresses" in low
