@@ -2198,8 +2198,14 @@ async function tryDirectToeFetch() {
         }
         const lastSaved = (fbCache && fbCache.updated_at) || 0;
         if (Date.now() - lastSaved > 300000) {
-          const cleanDays = JSON.parse(JSON.stringify(parsed));
-          fbPut("toe_cache", { updated_at: Date.now(), days: cleanDays }).catch(() => {});
+          const safeDays = parsed.map((d) => {
+            const safeQueues = {};
+            Object.entries(d.queues || {}).forEach(([qk, qv]) => {
+              safeQueues[qk.replace(/\./g, "_")] = qv;
+            });
+            return { ...d, queues: safeQueues };
+          });
+          fbPut("toe_cache", { updated_at: Date.now(), days: safeDays }).catch(() => {});
         }
         return;
       }
