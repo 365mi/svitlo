@@ -2198,7 +2198,8 @@ async function tryDirectToeFetch() {
         }
         const lastSaved = (fbCache && fbCache.updated_at) || 0;
         if (Date.now() - lastSaved > 300000) {
-          fbPut("toe_cache", { updated_at: Date.now(), days: parsed }).catch(() => {});
+          const cleanDays = JSON.parse(JSON.stringify(parsed));
+          fbPut("toe_cache", { updated_at: Date.now(), days: cleanDays }).catch(() => {});
         }
         return;
       }
