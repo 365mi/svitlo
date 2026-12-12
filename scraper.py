@@ -1096,11 +1096,14 @@ def main():
                         q_dots = format_ranges_dots(slots_to_ranges(new_q))
 
                         if old_q is None:
-                            msg_h = (
-                                f"📅 <b>Новий графік на {d_label}</b> ({t_lbl})\n"
-                                f"📋 <b>Актуальний графік:</b>\n<b>{q_dots}</b>"
-                            )
-                            push_user_event(uid, tab, d_label, msg_h, new_q, is_change=True)
+                                    msg_h = (
+                                        f"📅 <b>Новий графік на {d_label}</b> ({t_lbl})\n"
+                                        f"📋 <b>Актуальний графік:</b>\n<b>{q_dots}</b>"
+                                    )
+                                    n_init_key = f"init_{uid}_uz_{q}_{d_label}_{q_dots}"
+                                    if n_init_key not in notified:
+                                        notified.append(n_init_key)
+                                        push_user_event(uid, tab, d_label, msg_h, new_q, is_change=True)
                         elif old_q != new_q:
                             v_rem = slots_to_ranges([1 if (new_q[i] == 1 and old_q[i] == 0) else 0 for i in range(48)])
                             v_add = slots_to_ranges([1 if (new_q[i] == 0 and old_q[i] == 1) else 0 for i in range(48)])
@@ -1115,7 +1118,11 @@ def main():
                                 f"{v_diff}\n\n"
                                 f"📋 <b>Актуальний графік:</b>\n<b>{q_dots}</b>"
                             )
-                            push_user_event(uid, tab, d_label, msg_h, new_q, is_change=True)
+                            change_sig = f"{v_rem}|{v_add}|{q_dots}"
+                            n_chg_key = f"chg_{uid}_uz_{q}_{d_label}_{change_sig}"
+                            if n_chg_key not in notified:
+                                notified.append(n_chg_key)
+                                push_user_event(uid, tab, d_label, msg_h, new_q, is_change=True)
 
             days_map[d_label] = {
                 "date": d_label,
@@ -1177,7 +1184,10 @@ def main():
                                 f"📅 <b>Новий графік на {d_label}</b> ({t_lbl})\n"
                                 f"📋 <b>Актуальний графік:</b>\n<b>{q_dots}</b>"
                             )
-                            push_user_event(uid, tab, d_label, msg_h, new_q, is_change=True)
+                            n_init_key = f"init_{uid}_toe_{q}_{d_label}_{q_dots}"
+                            if n_init_key not in notified:
+                                notified.append(n_init_key)
+                                push_user_event(uid, tab, d_label, msg_h, new_q, is_change=True)
                         elif old_q != new_q:
                             v_rem = slots_to_ranges([1 if (new_q[i] == 1 and old_q[i] == 0) else 0 for i in range(48)])
                             v_add = slots_to_ranges([1 if (new_q[i] == 0 and old_q[i] == 1) else 0 for i in range(48)])
@@ -1192,7 +1202,11 @@ def main():
                                 f"{v_diff}\n\n"
                                 f"📋 <b>Актуальний графік:</b>\n<b>{q_dots}</b>"
                             )
-                            push_user_event(uid, tab, d_label, msg_h, new_q, is_change=True)
+                            change_sig = f"{v_rem}|{v_add}|{q_dots}"
+                            n_chg_key = f"chg_{uid}_toe_{q}_{d_label}_{change_sig}"
+                            if n_chg_key not in notified:
+                                notified.append(n_chg_key)
+                                push_user_event(uid, tab, d_label, msg_h, new_q, is_change=True)
 
             toe_days_map[d_label] = {
                 "date": d_label,
