@@ -1231,12 +1231,7 @@ def main():
                     diff = event_mins - now_mins
                     t_str = slot_to_str(idx)
                     ev_type = "off" if cur_val == 1 else "on"
-                    if 36 <= diff <= 65:
-                        n_key = f"u_{uid}_{prov}_{q}_{today_label}_{ev_type}_{t_str}_1h"
-                        if n_key not in notified:
-                            notified.append(n_key)
-                            push_user_event(uid, tab, today_label, build_reminder_text("1h", ev_type, diff, t_str, t_lbl), cur_q, is_change=False)
-                    elif 3 <= diff <= 35:
+                    if 25 <= diff <= 30:
                         n_key = f"u_{uid}_{prov}_{q}_{today_label}_{ev_type}_{t_str}_30m"
                         if n_key not in notified:
                             notified.append(n_key)
