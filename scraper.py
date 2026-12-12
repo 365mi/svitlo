@@ -1267,23 +1267,6 @@ def main():
         else:
             _send_to_bot(active_bot_token, uid, combined_text, site_url)
 
-    if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
-        test_msg = (
-            f"🧪 <b>Тест УЗ / ТОЕ виконано</b>\n"
-            f"• УЗ: {'✅ ' + status_info if source_ok else '⚠️ кеш (' + status_info + ')'}\n"
-            f"• ТОЕ: {'✅ ' + toe_status if toe_ok else '⚠️ кеш (' + toe_status + ')'}\n"
-            f"• Активних підписників бота: <b>{len(audience)}</b>"
-        )
-        sample_day = today_uz_obj or (out_days[-1] if out_days else None)
-        if sample_day and TARGET_QUEUE in sample_day.get("queues", {}):
-            png_test = render_schedule_png(
-                sample_day["queues"][TARGET_QUEUE]["current"],
-                f"УЗ (Залізниця) • Черга {TARGET_QUEUE}",
-                f"Графік на {sample_day['date']}",
-            )
-            _send_photo_to_bot(active_bot_token, ADMIN_ID, png_test, test_msg, site_url)
-        else:
-            _send_to_bot(active_bot_token, ADMIN_ID, test_msg, site_url)
 
     d_uz_start = today_uz_obj or (out_days[-1] if out_days else None)
     d_toe_start = today_toe_obj or (out_toe_days[-1] if out_toe_days else None)
