@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-13T12:40:52+02:00",
-  "updated_str": "13.12 12:40",
+  "updated_at": "2026-12-13T12:45:51+02:00",
+  "updated_str": "13.12 12:45",
   "source_ok": true,
-  "fetch_info": "ua_socks4",
+  "fetch_info": "ua_socks5h",
   "toe_ok": true,
   "toe_info": "cf_worker(1d,12/12q)",
-  "last_update_id": 476600560,
+  "last_update_id": 476600561,
   "last_update_id_2": 412351425,
   "notified": [
     "vip_759708372_27 листопада_off_17:00_1h",
