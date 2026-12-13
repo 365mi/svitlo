@@ -856,7 +856,7 @@ city: "Визначається..."
 if (currentUser.id === ADMIN_ID) {
 localStorage.setItem("svitlo_admin_unlocked", ADMIN_ID);
 }
-const webTestUrlWithUid = `https://365mi.github.io/svitlo/test.html?uid=${encodeURIComponent(currentUser.id)}`;
+const webTestUrlWithUid = `https://365mi.github.io/svitlo/?uid=${encodeURIComponent(currentUser.id)}`;
 const promoBtn = document.getElementById("botPromoBtn");
 promoBtn.href = webTestUrlWithUid;
 promoBtn.innerHTML = '<span>🌐 Веб-версія у браузері</span><span class="bot-promo-cta">Відкрити ↗</span>';
