@@ -1981,6 +1981,22 @@ window.selectQueueFromModal = function(qName) {
 setQueue(qName);
 document.getElementById("queuesModal").classList.remove("open");
 };
+const UA_MONTHS = {
+  "січня": "01", "лютого": "02", "березня": "03", "квітня": "04",
+  "травня": "05", "червня": "06", "липня": "07", "серпня": "08",
+  "вересня": "09", "жовтня": "10", "листопада": "11", "грудня": "12"
+};
+function formatShortDate(raw) {
+  if (!raw) return "";
+  const s = String(raw).trim();
+  const mWords = s.match(/^(\d{1,2})\s+([а-яіїєґ']+)/i);
+  if (mWords && UA_MONTHS[mWords[2].toLowerCase()]) {
+    return `${mWords[1].padStart(2, "0")}.${UA_MONTHS[mWords[2].toLowerCase()]}`;
+  }
+  const mNum = s.match(/^(\d{1,2})[./-](\d{1,2})/);
+  if (mNum) return `${mNum[1].padStart(2, "0")}.${mNum[2].padStart(2, "0")}`;
+  return s;
+}
 function renderHistoryModal() {
 const daysArr = getActiveDaysArray();
 if (daysArr.length === 0) return;
@@ -1995,7 +2011,7 @@ document.getElementById("histModalSub").textContent = `Оберіть дату, 
 const daysChips = daysArr.map((d, idx) => {
 const isActive = idx === selectedDayIdx;
 const tag = d.date === k.dateLabel ? " (сьогодні)" : "";
-return `<button class="hist-day-chip ${isActive ? 'active' : ''}" data-day-idx="${idx}">${d.date}${tag}</button>`;
+return `<button class="hist-day-chip ${isActive ? 'active' : ''}" data-day-idx="${idx}">${formatShortDate(d.date)}${tag}</button>`;
 }).join("");
 const qData = (dayObj.queues && dayObj.queues[curQ]) || {
 current: new Array(48).fill(0)
