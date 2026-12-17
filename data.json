@@ -1,7 +1,7 @@
 {
-  "updated_at": "2026-12-17T07:15:53+02:00",
-  "updated_str": "17.12 07:15",
-  "source_ok": true,
+  "updated_at": "2026-12-17T07:20:50+02:00",
+  "updated_str": "17.12 07:20",
+  "source_ok": false,
   "fetch_info": "ua_socks5h",
   "toe_ok": true,
   "toe_info": "cf_worker(1d,12/12q)",
