@@ -176,6 +176,7 @@ def fetch_uz_all_days(now: datetime) -> tuple[list[dict], str]:
         dt_target = (now + timedelta(days=offset)).date()
         slots_map = {q: [0] * 48 for q in ALL_QUEUES}
         ok_cnt = 0
+        ok_queues = set()
 
         with ThreadPoolExecutor(max_workers=3) as pool:
             futs = {
@@ -187,6 +188,7 @@ def fetch_uz_all_days(now: datetime) -> tuple[list[dict], str]:
                 slots_map[q_code] = slots_48
                 statuses.add(st)
                 if st == "ok":
+                    ok_queues.add(q_code)
                     ok_cnt += 1
 
         d_label = f"{dt_target.day} {MONTHS_UA[dt_target.month - 1]}"
@@ -195,6 +197,13 @@ def fetch_uz_all_days(now: datetime) -> tuple[list[dict], str]:
             "day": dt_target.day,
             "month": dt_target.month,
             "slots_map": slots_map,
+            "loaded_queues": ok_queues,
+        })
+            "date": d_label,
+            "day": dt_target.day,
+            "month": dt_target.month,
+            "slots_map": slots_map,
+            "loaded_queues": ok_queues,
         })
 
     st_summary = "/".join(sorted(statuses)) if statuses else "empty"
@@ -855,10 +864,23 @@ def main():
             history_log = list(old_day.get("history", [])) if old_day else []
             queues_out = {}
 
+            loaded_q = set(item.get("loaded_queues") or [])
             for q in ALL_QUEUES:
-                cur = list(item["slots_map"].get(q) or [0] * 48)
-                base = old_queues.get(q, {}).get("baseline")
-                if not base or len(base) != 48:
+                old_q_obj = old_queues.get(q) or {}
+                old_cur = old_q_obj.get("current")
+                has_old = isinstance(old_cur, list) and len(old_cur) == 48
+
+                if q in loaded_q:
+                    cur = list(item["slots_map"].get(q) or [0] * 48)
+                    if sum(cur) == 0 and has_old and sum(old_cur) > 0:
+                        cur = list(old_cur)
+                elif has_old:
+                    cur = list(old_cur)
+                else:
+                    cur = [0] * 48
+
+                base = old_q_obj.get("baseline")
+                if not isinstance(base, list) or len(base) != 48:
                     base = list(cur)
                 queues_out[q] = {"baseline": base, "current": cur}
 
