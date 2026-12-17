@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-17T12:10:57+02:00",
-  "updated_str": "17.12 12:10",
+  "updated_at": "2026-12-17T12:15:55+02:00",
+  "updated_str": "17.12 12:15",
   "source_ok": false,
-  "fetch_info": "direct:ConnectTimeout, ua_proxies(238):0_ok, gt:408, allorigins:ReadTimeout, codetabs:521",
+  "fetch_info": "direct:ConnectTimeout, ua_proxies(240):0_ok, gt:408, allorigins:ReadTimeout, codetabs:521",
   "toe_ok": true,
   "toe_info": "cf_worker(1d,12/12q)",
   "last_update_id": 476600563,
