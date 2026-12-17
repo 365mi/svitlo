@@ -127,13 +127,22 @@ def _fetch_single_uz_queue(session: requests.Session, q_code: str, addr: dict, t
         "street": addr["street"],
         "house": addr["house"],
     }
-    try:
-        r = session.get(f"{UZ_API_BASE}/search", params=params, headers=HEADERS, timeout=12)
-        if r.status_code != 200:
-            return q_code, [0] * 48, f"http_{r.status_code}"
-        data = r.json()
-    except Exception as e:
-        return q_code, [0] * 48, type(e).__name__
+    last_err = "unknown"
+    for attempt in range(3):
+        try:
+            r = session.get(f"{UZ_API_BASE}/search", params=params, headers=HEADERS, timeout=12)
+            if r.status_code == 200:
+                data = r.json()
+                break
+            last_err = f"http_{r.status_code}"
+            if r.status_code not in (525, 522, 524, 502, 503, 429):
+                return q_code, [0] * 48, last_err
+        except Exception as e:
+            last_err = type(e).__name__
+        import time
+        time.sleep(0.6 * (attempt + 1))
+    else:
+        return q_code, [0] * 48, last_err
 
     queues_list = data.get("queues") if isinstance(data, dict) else None
     if not isinstance(queues_list, list) or not queues_list:
@@ -166,7 +175,7 @@ def fetch_uz_all_days(now: datetime) -> tuple[list[dict], str]:
         slots_map = {q: [0] * 48 for q in ALL_QUEUES}
         ok_cnt = 0
 
-        with ThreadPoolExecutor(max_workers=6) as pool:
+        with ThreadPoolExecutor(max_workers=3) as pool:
             futs = {
                 pool.submit(_fetch_single_uz_queue, session, q, addr, dt_target): q
                 for q, addr in UZ_QUEUE_ADDRESSES.items()
