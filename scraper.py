@@ -112,6 +112,8 @@ def _intervals_to_48_slots(intervals: list) -> list[int]:
             continue
         s_idx = time_to_slot(t1[0], t1[1])
         e_idx = time_to_slot(t2[0], t2[1])
+        if t2 == (0, 0) and s_idx > 0:
+            e_idx = 48
         if e_idx <= s_idx:
             continue
         for idx in range(s_idx, min(e_idx, 48)):
