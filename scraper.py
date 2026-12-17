@@ -854,7 +854,7 @@ def main():
             queues_out = {}
 
             for q in ALL_QUEUES:
-                cur = item["slots_map"][q]
+                cur = list(item["slots_map"].get(q) or [0] * 48)
                 base = old_queues.get(q, {}).get("baseline")
                 if not base or len(base) != 48:
                     base = list(cur)
