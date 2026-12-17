@@ -180,7 +180,7 @@ def fetch_uz_all_days(now: datetime) -> tuple[list[dict], str]:
                 pool.submit(_fetch_single_uz_queue, session, q, addr, dt_target): q
                 for q, addr in UZ_QUEUE_ADDRESSES.items()
             }
-day_dbg = []
+        day_dbg = []
         with ThreadPoolExecutor(max_workers=3) as pool:
             futs = {
                 pool.submit(_fetch_single_uz_queue, session, q, addr, dt_target): q
