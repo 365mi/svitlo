@@ -25,228 +25,37 @@ from urllib3.poolmanager import PoolManager
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-UZ_URL = "https://www.uz.gov.ua/about/activity/electropostachannia/electro_consumers/temporary_shutdown/grafikiobmezhen/622368/"
-UZ_TRANSLATE_URL = "https://www-uz-gov-ua.translate.goog/about/activity/electropostachannia/electro_consumers/temporary_shutdown/grafikiobmezhen/622368/?_x_tr_sl=uk&_x_tr_tl=en&_x_tr_hl=uk&_x_tr_pto=wapp"
-TOE_WORKER_URL = "https://restless-water-6e66.365mibox.workers.dev"
-FIREBASE_URL = "https://svitlo-12122-default-rtdb.europe-west1.firebasedatabase.app"
-ADMIN_ID = "549556547"
-DATA_FILE = "data.json"
-TARGET_QUEUE = "6(1)"
-KYIV_TZ = ZoneInfo("Europe/Kyiv")
-MAX_ARCHIVE_DAYS = 30
+UZ_API_BASE = "https://energy.uz.gov.ua/api/outages"
+UZ_REGION_ID = 7
 
-MONTHS_UA = [
-    "січня", "лютого", "березня", "квітня", "травня", "червня",
-    "липня", "серпня", "вересня", "жовтня", "листопада", "грудня",
-]
-
-MONTHS_MAP = {
-    "січня": 1, "лютого": 2, "березня": 3, "квітня": 4,
-    "травня": 5, "червня": 6, "липня": 7, "серпня": 8,
-    "вересня": 9, "жовтня": 10, "листопада": 11, "грудня": 12,
-    "january": 1, "february": 2, "march": 3, "april": 4,
-    "may": 5, "june": 6, "july": 7, "august": 8,
-    "september": 9, "october": 10, "november": 11, "december": 12,
+UZ_QUEUE_ADDRESSES = {
+    "1.1": {"city": "м. Тернопіль", "street": "Богдана Хмельницького", "house": "4А"},
+    "1.2": {"city": "м. Тернопіль", "street": "Гайова", "house": "31"},
+    "2.1": {"city": "м. Тернопіль", "street": "Лозовецька", "house": "28"},
+    "2.2": {"city": "з.п. Тустоголови", "street": "Привокзальна", "house": "1"},
+    "3.1": {"city": "ст. Підвисоке", "street": "Заводська", "house": "18"},
+    "3.2": {"city": "з.п. Буцнево", "street": "Залізнична", "house": "1"},
+    "4.1": {"city": "м. Тернопіль", "street": "Поліська", "house": "12"},
+    "4.2": {"city": "м. Тернопіль", "street": "Поліська", "house": "10Б"},
+    "5.1": {"city": "м. Тернопіль", "street": "Гайова", "house": "54"},
+    "5.2": {"city": "м. Тернопіль", "street": "Гайова", "house": "38"},
+    "6.1": {"city": "м. Тернопіль", "street": "Бродівська", "house": "32 А"},
+    "6.2": {"city": "м. Тернопіль", "street": "Бродівська", "house": "33"},
 }
 
-ALL_QUEUES = [f"{q}({s})" for q in range(1, 7) for s in (1, 2)]
+ALL_QUEUES = list(UZ_QUEUE_ADDRESSES.keys())
 TOE_QUEUES = [f"{q}.{s}" for q in range(1, 7) for s in (1, 2)]
 
+WEEKDAY_KEYS = [
+    "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"
+]
+
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/604.1",
+    "Accept": "application/json, text/plain, */*",
     "Accept-Language": "uk-UA,uk;q=0.9,en;q=0.8",
-    "Referer": "https://www.uz.gov.ua/",
+    "Referer": "https://energy.uz.gov.ua/outages",
 }
-
-
-class LegacySSLAdapter(HTTPAdapter):
-    def init_poolmanager(self, connections, maxsize, block=False):
-        ctx = ssl.create_default_context()
-        ctx.check_hostname = False
-        ctx.verify_mode = ssl.CERT_NONE
-        try:
-            ctx.set_ciphers("DEFAULT:@SECLEVEL=1")
-        except Exception:
-            pass
-        self.poolmanager = PoolManager(
-            num_pools=connections, maxsize=maxsize, block=block, ssl_context=ctx
-        )
-
-
-def make_session(legacy_ssl: bool = True) -> requests.Session:
-    s = requests.Session()
-    if legacy_ssl:
-        s.mount("https://", LegacySSLAdapter())
-        s.mount("http://", LegacySSLAdapter())
-    return s
-
-
-def decode_html(raw: bytes) -> str:
-    for enc in ("utf-8", "windows-1251", "cp1251"):
-        try:
-            text = raw.decode(enc)
-            low = text.lower()
-            if "тернопільська" in low or "ternopil" in low or "години" in low or "черга" in low:
-                return text
-        except UnicodeDecodeError:
-            continue
-    return raw.decode("utf-8", errors="ignore")
-
-
-def is_valid_uz_content(text: str) -> bool:
-    if not text or len(text) < 500:
-        return False
-    low = text.lower()
-    has_region = ("тернопільська" in low) or ("ternopil" in low)
-    has_table = ("годин" in low) or ("черг" in low) or ("hour" in low) or ("queue" in low)
-    return has_region and has_table
-
-
-def get_ua_proxies(saved_proxies: list[str] | None = None) -> list[str]:
-    proxies = []
-    seen = set()
-
-    def add_proxy(p: str, default_scheme: str = "http"):
-        p = p.strip()
-        if not p or p.startswith("#"):
-            return
-        if "://" not in p:
-            p = f"{default_scheme}://{p}"
-        if p.startswith("socks5://"):
-            p = "socks5h://" + p[len("socks5://"):]
-        if p not in seen:
-            seen.add(p)
-            proxies.append(p)
-
-    for sp in saved_proxies or []:
-        add_proxy(sp)
-
-    try:
-        r = requests.get(
-            "https://raw.githubusercontent.com/monosans/proxy-list/main/proxies_geolocation/all.txt",
-            timeout=10,
-        )
-        if r.status_code == 200:
-            for line in r.text.splitlines():
-                if "|UA|" in line or line.endswith("|UA"):
-                    m = re.search(r"((?:https?|socks[45])://\d+\.\d+\.\d+\.\d+:\d+)", line)
-                    if m:
-                        add_proxy(m.group(1))
-    except Exception:
-        pass
-
-    try:
-        r = requests.get(
-            "https://raw.githubusercontent.com/proxifly/free-proxy-list/main/proxies/countries/UA/data.txt",
-            timeout=8,
-        )
-        if r.status_code == 200:
-            for line in r.text.splitlines():
-                add_proxy(line)
-    except Exception:
-        pass
-
-    for proto, scheme in [("socks4", "socks4"), ("socks5", "socks5h"), ("http", "http")]:
-        try:
-            r = requests.get(
-                f"https://api.proxyscrape.com/v2/?request=displayproxies&protocol={proto}&timeout=10000&country=UA",
-                timeout=8,
-            )
-            if r.status_code == 200:
-                for line in r.text.splitlines():
-                    add_proxy(line, scheme)
-        except Exception:
-            pass
-
-    return proxies[:240]
-
-
-def fetch_via_proxy(proxy_url: str) -> str:
-    try:
-        s = make_session(legacy_ssl=True)
-        resp = s.get(
-            UZ_URL,
-            headers=HEADERS,
-            proxies={"http": proxy_url, "https": proxy_url},
-            timeout=9,
-            verify=False,
-        )
-        if resp.status_code == 200:
-            html = decode_html(resp.content)
-            if is_valid_uz_content(html):
-                return html
-    except Exception:
-        pass
-    return ""
-
-
-def fetch_content(ua_proxies: list[str] | None = None) -> tuple[str, str, str | None]:
-    errors = []
-    session = make_session(legacy_ssl=True)
-
-    try:
-        resp = session.get(UZ_URL, headers=HEADERS, timeout=10, verify=False)
-        if resp.status_code == 200:
-            html = decode_html(resp.content)
-            if is_valid_uz_content(html):
-                return html, "direct", None
-            errors.append("direct:blocked")
-        else:
-            errors.append(f"direct:{resp.status_code}")
-    except Exception as e:
-        errors.append(f"direct:{type(e).__name__}")
-
-    if ua_proxies is None:
-        ua_proxies = get_ua_proxies()
-    if ua_proxies:
-        sorted_proxies = sorted(ua_proxies, key=lambda p: 0 if p.startswith("socks") else 1)
-        executor = ThreadPoolExecutor(max_workers=40)
-        futures = {executor.submit(fetch_via_proxy, p): p for p in sorted_proxies}
-        try:
-            for fut in as_completed(futures, timeout=22):
-                html = fut.result()
-                if html:
-                    p_url = futures[fut]
-                    p_used = p_url.split("://")[0]
-                    executor.shutdown(wait=False, cancel_futures=True)
-                    return html, f"ua_{p_used}", p_url
-        except Exception:
-            pass
-        finally:
-            executor.shutdown(wait=False, cancel_futures=True)
-        errors.append(f"ua_proxies({len(sorted_proxies)}):0_ok")
-    else:
-        errors.append("ua_proxies:empty")
-
-    try:
-        r = session.get(UZ_TRANSLATE_URL, headers=HEADERS, timeout=15)
-        if r.status_code == 200:
-            html = decode_html(r.content)
-            if is_valid_uz_content(html):
-                return html, "gtranslate", None
-        errors.append(f"gt:{r.status_code}")
-    except Exception as e:
-        errors.append(f"gt:{type(e).__name__}")
-
-    for name, p_url in [
-        ("allorigins", f"https://api.allorigins.win/get?url={quote(UZ_URL, safe='')}"),
-        ("codetabs", f"https://api.codetabs.com/v1/proxy?quest={quote(UZ_URL, safe='')}"),
-        ("corsproxy", f"https://corsproxy.io/?{quote(UZ_URL, safe='')}"),
-    ]:
-        try:
-            r = session.get(p_url, headers={"User-Agent": HEADERS["User-Agent"]}, timeout=15)
-            if r.status_code == 200:
-                txt = r.json().get("contents", "") if name == "allorigins" else decode_html(r.content)
-                if is_valid_uz_content(txt):
-                    return txt, name, None
-            errors.append(f"{name}:{r.status_code}")
-        except Exception as e:
-            errors.append(f"{name}:{type(e).__name__}")
-
-    reason = ", ".join(errors[:5])
-    print("Fetch failed:", reason)
-    return "", reason, None
 
 
 def time_to_slot(hh: int, mm: int) -> int:
@@ -277,137 +86,109 @@ def slots_to_ranges(arr: list[int]) -> list[str]:
     return res
 
 
-def extract_queues(cell_text: str) -> set[str]:
-    low = cell_text.lower()
-    if "без гпв" in low or "without" in low:
-        return set()
-    found = set()
-    for q_num, subs in re.findall(r"([1-6])\s*\(([^)]+)\)", cell_text):
-        for s in re.split(r"[,.;\s/]+", subs.strip()):
-            if s in ("1", "2"):
-                found.add(f"{q_num}({s})")
-    return found
+def _parse_hhmm(raw_t: str) -> tuple[int, int] | None:
+    m = re.match(r"^\s*(\d{1,2})[:.](\d{2})\s*$", str(raw_t or ""))
+    if not m:
+        return None
+    hh, mm = int(m.group(1)), int(m.group(2))
+    if hh == 24 and mm == 0:
+        return 24, 0
+    if 0 <= hh <= 23 and 0 <= mm <= 59:
+        return hh, mm
+    return None
 
 
-def build_slots_from_cell_lists(t_texts: list[str], q_texts: list[str]) -> dict[str, list[int]]:
-    cols = min(len(t_texts), len(q_texts))
-    if cols < 2:
-        return {}
-    slots_map = {q: [0] * 48 for q in ALL_QUEUES}
-    found_any_time = False
-    for i in range(1, cols):
-        times = re.findall(r"(\d{1,2})[-:.](\d{2})", t_texts[i])
-        if len(times) < 2:
+def _intervals_to_48_slots(intervals: list) -> list[int]:
+    slots = [0] * 48
+    if not isinstance(intervals, list):
+        return slots
+    for item in intervals:
+        if not isinstance(item, str) or "-" not in item:
             continue
-        found_any_time = True
-        s_idx = time_to_slot(int(times[0][0]), int(times[0][1]))
-        e_idx = time_to_slot(int(times[1][0]), int(times[1][1]))
+        left, right = item.split("-", 1)
+        t1 = _parse_hhmm(left)
+        t2 = _parse_hhmm(right)
+        if not t1 or not t2:
+            continue
+        s_idx = time_to_slot(t1[0], t1[1])
+        e_idx = time_to_slot(t2[0], t2[1])
         if e_idx <= s_idx:
             continue
-        for q in extract_queues(q_texts[i]):
-            for idx in range(s_idx, min(e_idx, 48)):
-                slots_map[q][idx] = 1
-    return slots_map if found_any_time else {}
+        for idx in range(s_idx, min(e_idx, 48)):
+            slots[idx] = 1
+    return slots
 
 
-def parse_html_table(table) -> dict[str, list[int]]:
-    rows = table.find_all("tr")
-    time_row = None
-    queue_row = None
-    for tr in rows:
-        txt = tr.get_text(" ", strip=True).lower()
-        if ("годин" in txt or "hour" in txt) and time_row is None:
-            time_row = tr
-        elif ("черг" in txt or "queue" in txt) and queue_row is None:
-            queue_row = tr
-    if not time_row or not queue_row:
-        return {}
-    t_texts = [c.get_text(" ", strip=True) for c in time_row.find_all(["td", "th"])]
-    q_texts = [c.get_text(" ", strip=True) for c in queue_row.find_all(["td", "th"])]
-    return build_slots_from_cell_lists(t_texts, q_texts)
+def _fetch_single_uz_queue(session: requests.Session, q_code: str, addr: dict, target_dt) -> tuple[str, list[int], str]:
+    params = {
+        "type": "all",
+        "region_id": UZ_REGION_ID,
+        "city": addr["city"],
+        "street": addr["street"],
+        "house": addr["house"],
+    }
+    try:
+        r = session.get(f"{UZ_API_BASE}/search", params=params, headers=HEADERS, timeout=12)
+        if r.status_code != 200:
+            return q_code, [0] * 48, f"http_{r.status_code}"
+        data = r.json()
+    except Exception as e:
+        return q_code, [0] * 48, type(e).__name__
+
+    queues_list = data.get("queues") if isinstance(data, dict) else None
+    if not isinstance(queues_list, list) or not queues_list:
+        return q_code, [0] * 48, "no_queues"
+
+    q_item = None
+    for item in queues_list:
+        if isinstance(item, dict) and str(item.get("number", "")).strip() == q_code:
+            q_item = item
+            break
+    if q_item is None:
+        q_item = queues_list[0]
+
+    sched = q_item.get("schedule")
+    if not isinstance(sched, dict):
+        return q_code, [0] * 48, "no_schedule"
+
+    day_key = WEEKDAY_KEYS[target_dt.weekday()]
+    day_intervals = sched.get(day_key) or []
+    return q_code, _intervals_to_48_slots(day_intervals), "ok"
 
 
-def parse_ternopil_html(html: str) -> list[dict]:
-    soup = BeautifulSoup(html, "html.parser")
-    body = soup.body or soup
-    in_ternopil = False
-    current_date = None
-    parsed_days = []
-    seen_dates = set()
-    months_pattern = "|".join(MONTHS_MAP.keys())
+def fetch_uz_all_days(now: datetime) -> tuple[list[dict], str]:
+    session = requests.Session()
+    days_out = []
+    statuses = set()
 
-    def flush_empty_day_if_needed():
-        if current_date and current_date["date"] not in seen_dates:
-            seen_dates.add(current_date["date"])
-            parsed_days.append({
-                "date": current_date["date"],
-                "day": current_date["day"],
-                "month": current_date["month"],
-                "slots_map": {q: [0] * 48 for q in ALL_QUEUES},
+    for offset in (0, 1):
+        dt_target = (now + timedelta(days=offset)).date()
+        slots_map = {q: [0] * 48 for q in ALL_QUEUES}
+        ok_cnt = 0
+
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            futs = {
+                pool.submit(_fetch_single_uz_queue, session, q, addr, dt_target): q
+                for q, addr in UZ_QUEUE_ADDRESSES.items()
+            }
+            for fut in as_completed(futs):
+                q_code, slots_48, st = fut.result()
+                slots_map[q_code] = slots_48
+                statuses.add(st)
+                if st == "ok":
+                    ok_cnt += 1
+
+        if ok_cnt > 0:
+            d_label = f"{dt_target.day} {MONTHS_UA[dt_target.month - 1]}"
+            days_out.append({
+                "date": d_label,
+                "day": dt_target.day,
+                "month": dt_target.month,
+                "slots_map": slots_map,
             })
 
-    for el in body.find_all(True):
-        if el.find_parent("table"):
-            continue
-        if el.name == "table":
-            if in_ternopil and current_date:
-                slots_map = parse_html_table(el)
-                if slots_map and current_date["date"] not in seen_dates:
-                    seen_dates.add(current_date["date"])
-                    parsed_days.append({
-                        "date": current_date["date"],
-                        "day": current_date["day"],
-                        "month": current_date["month"],
-                        "slots_map": slots_map,
-                    })
-            continue
-
-        txt = " ".join(el.get_text(" ", strip=True).split())
-        if not txt or len(txt) > 120:
-            continue
-        low = txt.lower()
-
-        if "тернопільська область" in low or "ternopil region" in low or "ternopil oblast" in low:
-            in_ternopil = True
-            continue
-
-        if in_ternopil:
-            if (
-                "перелік адрес" in low
-                or "list of addresses" in low
-                or ("область" in low and "тернопільська" not in low)
-                or (("region" in low or "oblast" in low) and "ternopil" not in low)
-            ):
-                flush_empty_day_if_needed()
-                in_ternopil = False
-                current_date = None
-                continue
-
-            new_day, new_month = None, None
-            m = re.search(rf"\b(\d{{1,2}})\s+({months_pattern})\b", low)
-            if m and len(txt) <= 45:
-                new_day = int(m.group(1))
-                new_month = MONTHS_MAP[m.group(2)]
-            else:
-                m2 = re.search(rf"\b({months_pattern})\s+(\d{{1,2}})\b", low)
-                if m2 and len(txt) <= 45:
-                    new_month = MONTHS_MAP[m2.group(1)]
-                    new_day = int(m2.group(2))
-
-            if new_day and new_month:
-                new_label = f"{new_day} {MONTHS_UA[new_month - 1]}"
-                if not current_date or current_date["date"] != new_label:
-                    flush_empty_day_if_needed()
-                    current_date = {
-                        "date": new_label,
-                        "day": new_day,
-                        "month": new_month,
-                    }
-
-    if in_ternopil:
-        flush_empty_day_if_needed()
-
-    return parsed_days
+    st_summary = "/".join(sorted(statuses)) if statuses else "empty"
+    return days_out, f"uz_api({len(days_out)}d,{st_summary})"
 
 
 def resolve_day_date(day_num: int, month_num: int, now: datetime):
@@ -1021,9 +802,7 @@ def main():
     last_update_id = int(prev_data.get("last_update_id", 0) or 0)
     last_update_id_2 = int(prev_data.get("last_update_id_2", 0) or 0)
 
-    ua_pool = get_ua_proxies(prev_data.get("working_toe_proxies"))
-    raw_content, status_info, _ = fetch_content(ua_pool)
-    parsed = parse_ternopil_html(raw_content) if raw_content else []
+    parsed, status_info = fetch_uz_all_days(now)
     toe_parsed, toe_status = fetch_toe_all()
     toe_ok = bool(toe_parsed)
 
@@ -1061,8 +840,8 @@ def main():
                     base = list(cur)
                 queues_out[q] = {"baseline": base, "current": cur}
 
-            new_61 = queues_out[TARGET_QUEUE]["current"]
-            old_61 = old_queues.get(TARGET_QUEUE, {}).get("current")
+            new_61 = queues_out["6.1"]["current"]
+            old_61 = old_queues.get("6.1", {}).get("current")
             ranges_list = slots_to_ranges(new_61)
 
             if old_61 is None:
