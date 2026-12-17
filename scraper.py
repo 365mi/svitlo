@@ -182,21 +182,12 @@ def fetch_uz_all_days(now: datetime) -> tuple[list[dict], str]:
                 pool.submit(_fetch_single_uz_queue, session, q, addr, dt_target): q
                 for q, addr in UZ_QUEUE_ADDRESSES.items()
             }
-        day_dbg = []
-        with ThreadPoolExecutor(max_workers=3) as pool:
-            futs = {
-                pool.submit(_fetch_single_uz_queue, session, q, addr, dt_target): q
-                for q, addr in UZ_QUEUE_ADDRESSES.items()
-            }
             for fut in as_completed(futs):
                 q_code, slots_48, st = fut.result()
                 slots_map[q_code] = slots_48
                 statuses.add(st)
                 if st == "ok":
                     ok_cnt += 1
-                day_dbg.append(f"{q_code}:{st}({sum(slots_48)})")
-
-        print(f"[UZ {dt_target}] ok={ok_cnt}/12 | " + " ".join(sorted(day_dbg)))
 
         d_label = f"{dt_target.day} {MONTHS_UA[dt_target.month - 1]}"
         days_out.append({
