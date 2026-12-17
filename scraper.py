@@ -187,14 +187,13 @@ def fetch_uz_all_days(now: datetime) -> tuple[list[dict], str]:
                 if st == "ok":
                     ok_cnt += 1
 
-        if ok_cnt > 0:
-            d_label = f"{dt_target.day} {MONTHS_UA[dt_target.month - 1]}"
-            days_out.append({
-                "date": d_label,
-                "day": dt_target.day,
-                "month": dt_target.month,
-                "slots_map": slots_map,
-            })
+        d_label = f"{dt_target.day} {MONTHS_UA[dt_target.month - 1]}"
+        days_out.append({
+            "date": d_label,
+            "day": dt_target.day,
+            "month": dt_target.month,
+            "slots_map": slots_map,
+        })
 
     st_summary = "/".join(sorted(statuses)) if statuses else "empty"
     return days_out, f"uz_api({len(days_out)}d,{st_summary})"
