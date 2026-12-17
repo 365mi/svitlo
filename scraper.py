@@ -788,6 +788,16 @@ def _normalize_toe_q(raw_q: str) -> str | None:
     return None
 
 
+TOE_WORKER_URL = "https://restless-water-6e66.365mibox.workers.dev"
+FIREBASE_URL = "https://svitlo-12122-default-rtdb.europe-west1.firebasedatabase.app"
+ADMIN_ID = "549556547"
+DATA_FILE = "data.json"
+MAX_ARCHIVE_DAYS = 30
+
+MONTHS_UA = [
+    "січня", "лютого", "березня", "квітня", "травня", "червня",
+    "липня", "серпня", "вересня", "жовтня", "листопада", "грудня",
+]
 def main():
     now = datetime.now(KYIV_TZ)
     prev_data = {"days": [], "toe_days": [], "notified": [], "last_update_id": 0, "last_update_id_2": 0}
