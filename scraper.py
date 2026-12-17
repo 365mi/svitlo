@@ -191,34 +191,6 @@ def fetch_uz_all_days(now: datetime) -> tuple[list[dict], str]:
     return days_out, f"uz_api({len(days_out)}d,{st_summary})"
 
 
-def resolve_day_date(day_num: int, month_num: int, now: datetime):
-    year = now.year
-    if now.month == 12 and month_num == 1:
-        year += 1
-    elif now.month == 1 and month_num == 12:
-        year -= 1
-    return datetime(year, month_num, day_num, tzinfo=KYIV_TZ).date()
-
-
-def is_too_old(day_num: int, month_num: int, now: datetime) -> bool:
-    target = resolve_day_date(day_num, month_num, now)
-    return (now.date() - target).days > MAX_ARCHIVE_DAYS
-
-
-def is_past_day(day_num: int, month_num: int, now: datetime) -> bool:
-    target = resolve_day_date(day_num, month_num, now)
-    return target < now.date()
-
-
-def _normalize_toe_q(raw_q: str) -> str | None:
-    s = str(raw_q).strip().lower()
-    s = s.replace("ch_", "").replace("queue_", "").replace("черг", "").replace("а", "").strip()
-    m = re.search(r"([1-6])[._\-/\(\s]+([12])", s)
-    if m:
-        return f"{m.group(1)}.{m.group(2)}"
-    return None
-
-
 def parse_toe_json(payload) -> list[dict]:
     items = []
     if isinstance(payload, list):
@@ -784,6 +756,36 @@ def handle_bot_starts(
             _send_to_bot(token, chat_id, hint_txt, site_url, include_browser_btn=True)
 
     return max_id
+
+
+KYIV_TZ = ZoneInfo("Europe/Kyiv")
+
+def resolve_day_date(day_num: int, month_num: int, now: datetime):
+    year = now.year
+    if now.month == 12 and month_num == 1:
+        year += 1
+    elif now.month == 1 and month_num == 12:
+        year -= 1
+    return datetime(year, month_num, day_num, tzinfo=KYIV_TZ).date()
+
+
+def is_too_old(day_num: int, month_num: int, now: datetime) -> bool:
+    target = resolve_day_date(day_num, month_num, now)
+    return (now.date() - target).days > MAX_ARCHIVE_DAYS
+
+
+def is_past_day(day_num: int, month_num: int, now: datetime) -> bool:
+    target = resolve_day_date(day_num, month_num, now)
+    return target < now.date()
+
+
+def _normalize_toe_q(raw_q: str) -> str | None:
+    s = str(raw_q).strip().lower()
+    s = s.replace("ch_", "").replace("queue_", "").replace("черг", "").replace("а", "").strip()
+    m = re.search(r"([1-6])[._\-/\(\s]+([12])", s)
+    if m:
+        return f"{m.group(1)}.{m.group(2)}"
+    return None
 
 
 def main():
