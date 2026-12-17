@@ -199,12 +199,6 @@ def fetch_uz_all_days(now: datetime) -> tuple[list[dict], str]:
             "slots_map": slots_map,
             "loaded_queues": ok_queues,
         })
-            "date": d_label,
-            "day": dt_target.day,
-            "month": dt_target.month,
-            "slots_map": slots_map,
-            "loaded_queues": ok_queues,
-        })
 
     st_summary = "/".join(sorted(statuses)) if statuses else "empty"
     return days_out, f"uz_api({len(days_out)}d,{st_summary})"
