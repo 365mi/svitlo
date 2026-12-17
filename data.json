@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-17T19:40:51+02:00",
-  "updated_str": "17.12 19:40",
+  "updated_at": "2026-12-17T19:45:57+02:00",
+  "updated_str": "17.12 19:45",
   "source_ok": true,
-  "fetch_info": "uz_api(2d,http_525/ok)",
+  "fetch_info": "uz_api(2d,ok)",
   "toe_ok": true,
   "toe_info": "cf_worker(1d,12/12q)",
   "last_update_id": 476600563,
@@ -28833,7 +28833,7 @@
             1,
             1,
             1,
-            1
+            0
           ]
         },
         "5.2": {
@@ -28935,7 +28935,7 @@
             1,
             1,
             1,
-            1
+            0
           ]
         },
         "6.1": {
@@ -29037,7 +29037,7 @@
             1,
             1,
             1,
-            1
+            0
           ]
         },
         "6.2": {
@@ -29209,6 +29209,17 @@
           "added_light": [],
           "ranges": [
             "20:00–24:00"
+          ]
+        },
+        {
+          "time": "19:45",
+          "type": "update",
+          "removed_light": [],
+          "added_light": [
+            "23:30–24:00"
+          ],
+          "ranges": [
+            "20:00–23:30"
           ]
         }
       ]
