@@ -1091,17 +1091,19 @@ updateVipButtonState();
 const isVip = isCurrentUserVip();
 const hideAds = !previewAsRegular && (isAdminUser || isVip);
 if (hideAds) {
-adWrap.style.display = "none";
+if (adWrap) adWrap.style.display = "none";
 return;
 }
 const b = remoteConfig.banner || {};
 if (b.enabled === false) {
-adWrap.style.display = "none";
+if (adWrap) adWrap.style.display = "none";
 return;
 }
+if (adWrap && bannerEl && bannerText) {
 bannerText.textContent = b.text || "Місце для вашої реклами у Тернополі";
 bannerEl.href = b.url || "https://t.me/svitlo_uz";
 adWrap.style.display = "flex";
+}
 }
 async function syncFirebaseSession() {
 if (!currentUser.id) return;
