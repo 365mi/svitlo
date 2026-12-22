@@ -1657,7 +1657,8 @@ syncText.textContent = `Кеш • ${updStr}`;
 }
 const dayObj = daysArr[selectedDayIdx];
 document.getElementById("dateLabel").textContent = dayObj.date;
-const qData = (dayObj.queues && dayObj.queues[curQ]) || {
+const altQ = curQ.includes("(") ? curQ.replace("(", ".").replace(")", "") : curQ.replace(".", "(") + ")";
+const qData = (dayObj.queues && (dayObj.queues[curQ] || dayObj.queues[altQ])) || {
 baseline: new Array(48).fill(0),
 current: new Array(48).fill(0)
 };
@@ -1957,7 +1958,8 @@ const isActive = idx === selectedDayIdx;
 const tag = d.date === k.dateLabel ? " (сьогодні)" : "";
 return `<button class="hist-day-chip ${isActive ? 'active' : ''}" data-day-idx="${idx}">${formatShortDate(d.date)}${tag}</button>`;
 }).join("");
-const qData = (dayObj.queues && dayObj.queues[curQ]) || {
+const altQ = curQ.includes("(") ? curQ.replace("(", ".").replace(")", "") : curQ.replace(".", "(") + ")";
+const qData = (dayObj.queues && (dayObj.queues[curQ] || dayObj.queues[altQ])) || {
 current: new Array(48).fill(0)
 };
 const cur = qData.current || new Array(48).fill(0);
@@ -2291,7 +2293,8 @@ ensureSelectedDay();
 const dayObj = daysArr[selectedDayIdx];
 const curQ = getCurrentQueue();
 const provTitle = activeProvider === "toe" ? "ТОЕ (Місто/Обл.)" : "УЗ (Залізниця)";
-const qData = (dayObj.queues && dayObj.queues[curQ]) || { current: new Array(48).fill(0) };
+const altQ = curQ.includes("(") ? curQ.replace("(", ".").replace(")", "") : curQ.replace(".", "(") + ")";
+const qData = (dayObj.queues && (dayObj.queues[curQ] || dayObj.queues[altQ])) || { current: new Array(48).fill(0) };
 const cur = qData.current || new Array(48).fill(0);
 const intervals = slotsToIntervals(cur);
 const offSlots = cur.reduce((a, v) => a + (v === 1 ? 1 : 0), 0);
@@ -2306,7 +2309,7 @@ const shareText =
 `🔴 Відключення:\n${rangesText}\n\n` +
 `💡 Зі світлом: ${formatDuration(onSlots * 30)} (${onPct}%)\n` +
 `🔌 Без світла: ${formatDuration(offSlots * 30)}\n\n` +
-`📲 Дивитись онлайн: https://t.me/svitlo_uz_bot • https://365mi.github.io/svitlo/`;
+`📲 Дивитись онлайн:\nhttps://t.me/svitlo_uz_bot\nhttps://365mi.github.io/svitlo/`;
 
 if (navigator.share) {
 try {
