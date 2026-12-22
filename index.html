@@ -4,10 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#000000" id="metaThemeColor" />
-  <meta name="monetag" content="b7981e6d39fbf8418ecd653ef26b9815" />
   <title>Світло УЗ / ТОЕ • ТЕСТ</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src='https://libtl.com/sdk.js' data-zone='12348913' data-sdk='show_12348913'></script>
   <style>
 :root{--bg: #000000;--card: #0c0e12;--card-2: #12151c;--border: #1e232d;--text: #f3f4f6;--muted: #8b949e;--green: #22c55e;--green-dark: #15803d;--red: #ef4444;--red-dark: #b91c1c;--amber: #f59e0b;--blue: #38bdf8;}
 *{box-sizing: border-box;margin: 0;padding: 0;-webkit-tap-highlight-color: transparent;}
@@ -105,11 +103,6 @@ body{background: var(--bg);color: var(--text);font-family: -apple-system, BlinkM
 .tool-btn.shared-ok{background: rgba(56, 189, 248, 0.18);border-color: var(--blue);color: #38bdf8;}
 .bot-promo-btn{display: none;align-items: center;justify-content: space-between;gap: 8px;background: rgba(56, 189, 248, 0.09);border: 1px solid rgba(56, 189, 248, 0.32);border-radius: 10px;padding: 6px 10px;text-decoration: none;color: #e0f2fe;font-size: 11.5px;font-weight: 700;}
 .bot-promo-cta{color: var(--blue);font-weight: 800;white-space: nowrap;}
-.ad-wrapper{width: 100%;display: none;flex-direction: column;gap: 5px;}
-.ad-bottom-box{width: 100%;min-height: 54px;background: #090b10;border: 1px dashed #222938;border-radius: 11px;display: flex;align-items: center;justify-content: center;padding: 6px 10px;font-size: 10.5px;color: #64748b;text-align: center;}
-.ad-banner-slot{width: 100%;min-height: 44px;background: linear-gradient(90deg, #0d1320 0%, #111827 100%);border: 1px solid #263248;border-radius: 11px;display: flex;align-items: center;justify-content: space-between;gap: 8px;padding: 6px 11px;color: #e2e8f0;font-size: 11.5px;font-weight: 700;text-decoration: none;}
-.ad-tag-badge{font-size: 9px;font-weight: 800;text-transform: uppercase;padding: 2px 5px;border-radius: 4px;background: rgba(56, 189, 248, 0.16);color: var(--blue);flex-shrink: 0;}
-.ad-cta{font-size: 11px;font-weight: 800;color: var(--blue);white-space: nowrap;flex-shrink: 0;}
 .footer{display: flex;align-items: center;justify-content: space-between;gap: 6px;padding: 1px 2px 0;font-size: 10px;color: var(--muted);}
 .legend{display: flex;flex-wrap: wrap;align-items: center;gap: 6px;}
 .leg-item{display: inline-flex;align-items: center;gap: 3.5px;}
@@ -269,8 +262,6 @@ body.light-theme .prov-tick{background: rgba(15, 23, 42, 0.20);}
 body.light-theme .hour-tile.current{border: 2px solid #0f172a;box-shadow: 0 0 8px rgba(15, 23, 42, 0.35);}
 body.light-theme .tool-btn{background: #ffffff;border-color: #cbd5e1;color: #1e293b;}
 body.light-theme .bot-promo-btn{background: #e0f2fe;border-color: #7dd3fc;color: #0c4a6e;}
-body.light-theme .ad-banner-slot{background: linear-gradient(90deg, #f8fafc 0%, #e2e8f0 100%);border-color: #cbd5e1;color: #0f172a;}
-body.light-theme .ad-bottom-box{background: #f8fafc;border-color: #cbd5e1;}
 body.light-theme .modal-overlay{background: rgba(15, 23, 42, 0.6);}
 body.light-theme .modal-box{background: #ffffff;border-color: #cbd5e1;}
 body.light-theme .modal-header{background: #f8fafc;border-color: #e2e8f0;}
@@ -403,13 +394,6 @@ body.light-theme .adm-btn.secondary, body.light-theme .pay-copy-btn{background: 
 <span>🔔 Сповіщення про відключення у Telegram</span>
 <span class="bot-promo-cta">Відкрити бот ↗</span>
 </a>
-<div class="ad-wrapper" id="adWrapper">
-<a class="ad-banner-slot" id="customAdBanner" href="https://t.me/svitlo_uz" target="_blank" rel="noopener">
-<span class="ad-tag-badge">Реклама</span>
-<span id="customAdText" style="flex:1; text-align:left;">Місце для вашої реклами у Тернополі</span>
-<span class="ad-cta">Детальніше ↗</span>
-</a>
-</div>
 <footer class="footer">
 <div class="legend">
 <span class="leg-item"><span class="leg-box g"></span>Є</span>
@@ -1099,45 +1083,6 @@ btn.textContent = "⭐ Без реклами + 3 черги • 30₴";
 statusBox.style.display = "none";
 }
 }
-let monetagWebLoaded = false;
-let monetagTmaTriggered = false;
-function isInsideTelegramApp() {
-const tg = window.Telegram && window.Telegram.WebApp;
-return Boolean(tg && tg.initData && tg.initData.length > 0);
-}
-function triggerMonetagTmaAd(attempt = 0) {
-if (monetagTmaTriggered) return;
-if (typeof window.show_12348913 === "function") {
-monetagTmaTriggered = true;
-try {
-window.show_12348913({
-type: "inApp",
-inAppSettings: {
-frequency: 1,
-capping: 0.1,
-interval: 60,
-timeout: 3,
-everyPage: false
-}
-}).catch(() => {});
-} catch (e) {}
-} else if (attempt < 10) {
-setTimeout(() => triggerMonetagTmaAd(attempt + 1), 600);
-}
-}
-function loadMonetagAds() {
-if (isInsideTelegramApp()) {
-triggerMonetagTmaAd(0);
-} else {
-if (!monetagWebLoaded) {
-monetagWebLoaded = true;
-(function(s) {
-s.dataset.zone = "12347638";
-s.src = "https://n6wxm.com/vignette.min.js";
-})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement("script")));
-}
-}
-}
 function applyAdVisibility() {
 const adWrap = document.getElementById("adWrapper");
 const bannerEl = document.getElementById("customAdBanner");
@@ -1149,7 +1094,6 @@ if (hideAds) {
 adWrap.style.display = "none";
 return;
 }
-loadMonetagAds();
 const b = remoteConfig.banner || {};
 if (b.enabled === false) {
 adWrap.style.display = "none";
