@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-30T09:21:02+02:00",
-  "updated_str": "30.12 09:21",
+  "updated_at": "2026-12-30T09:25:47+02:00",
+  "updated_str": "30.12 09:25",
   "source_ok": true,
-  "fetch_info": "uz_api(2d,no_schedule/ok)",
+  "fetch_info": "uz_api(2d,http_525/no_schedule/ok)",
   "toe_ok": true,
   "toe_info": "cf_worker(1d,11/12q)",
   "last_update_id": 476600565,
