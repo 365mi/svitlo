@@ -2173,8 +2173,9 @@ async function tryDirectToeFetch() {
         const lastSaved = (fbCacheObj && fbCacheObj.updated_at) || 0;
         const cachedLastDate = (fbCacheObj && Array.isArray(fbCacheObj.days) && fbCacheObj.days.length) ? fbCacheObj.days[fbCacheObj.days.length - 1].date : "";
         const parsedLastDate = parsed[parsed.length - 1].date;
+        const hasTodayOrNewer = parsed.some((d) => d && (d.date === kNow.dateLabel || (Number(d.month) === kNow.month && Number(d.day) >= kNow.day)));
         const isNotOlder = !cachedLastDate || parsedLastDate === kNow.dateLabel || cachedLastDate !== kNow.dateLabel;
-        if (isNotOlder && Date.now() - lastSaved > 300000) {
+        if (hasTodayOrNewer && isNotOlder && Date.now() - lastSaved > 300000) {
           const safeDays = parsed.map((d) => {
             const safeQueues = {};
             Object.entries(d.queues || {}).forEach(([qk, qv]) => {
