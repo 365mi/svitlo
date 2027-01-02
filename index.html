@@ -1691,7 +1691,10 @@ const remainingTime = document.getElementById("remainingTime");
 if (!isToday) {
 const intervals = slotsToIntervals(cur);
 const todayIdx = daysArr.findIndex((d) => d.date === k.dateLabel);
-const isPastView = todayIdx !== -1 && selectedDayIdx < todayIdx;
+const isPastByDate = dayObj.month && dayObj.day
+  ? (dayObj.month < k.month || (dayObj.month === k.month && dayObj.day < k.day) || (dayObj.month === 12 && k.month === 1))
+  : false;
+const isPastView = (todayIdx !== -1 && selectedDayIdx < todayIdx) || isPastByDate;
 heroCard.className = "hero-card state-on";
 stateBadgeText.textContent = isPastView
 ? `АРХІВ ЗА ${dayObj.date.toUpperCase()}`
