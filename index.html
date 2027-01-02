@@ -1565,9 +1565,14 @@ render();
 function ensureSelectedDay() {
 const daysArr = getActiveDaysArray();
 if (daysArr.length === 0) return;
-if (selectedDayIdx >= 0 && selectedDayIdx < daysArr.length) return;
 const k = getKyivNow();
 const todayIdx = daysArr.findIndex((d) => d.date === k.dateLabel);
+if (selectedDayIdx >= 0 && selectedDayIdx < daysArr.length) {
+if (todayIdx !== -1 && daysArr[selectedDayIdx].date !== k.dateLabel && activeProvider === "toe") {
+selectedDayIdx = todayIdx;
+}
+return;
+}
 selectedDayIdx = todayIdx !== -1 ? todayIdx : daysArr.length - 1;
 }
 function updateAutoTimer() {
@@ -2160,8 +2165,13 @@ async function tryDirectToeFetch() {
           if (document.getElementById("queuesModal").classList.contains("open")) renderAllQueuesModal();
           if (document.getElementById("historyModal").classList.contains("open")) renderHistoryModal();
         }
-        const lastSaved = (fbCache && fbCache.updated_at) || 0;
-        if (Date.now() - lastSaved > 300000) {
+        const kNow = getKyivNow();
+        const fbCacheObj = (typeof fbCache !== "undefined" && fbCache) ? fbCache : null;
+        const lastSaved = (fbCacheObj && fbCacheObj.updated_at) || 0;
+        const cachedLastDate = (fbCacheObj && Array.isArray(fbCacheObj.days) && fbCacheObj.days.length) ? fbCacheObj.days[fbCacheObj.days.length - 1].date : "";
+        const parsedLastDate = parsed[parsed.length - 1].date;
+        const isNotOlder = !cachedLastDate || parsedLastDate === kNow.dateLabel || cachedLastDate !== kNow.dateLabel;
+        if (isNotOlder && Date.now() - lastSaved > 300000) {
           const safeDays = parsed.map((d) => {
             const safeQueues = {};
             Object.entries(d.queues || {}).forEach(([qk, qv]) => {
