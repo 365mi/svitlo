@@ -2123,8 +2123,11 @@ function getToeDateParams() {
 }
 async function tryDirectToeFetch() {
   try {
+    const kNowInit = getKyivNow();
     const fbCache = await fbGet("toe_cache");
-    if (fbCache && Array.isArray(fbCache.days) && fbCache.days.length > 0 && !liveToeDays) {
+    const hasFreshCache = fbCache && Array.isArray(fbCache.days) && fbCache.days.length > 0 &&
+      fbCache.days.some((d) => d && (d.date === kNowInit.dateLabel || Number(d.month) === kNowInit.month && Number(d.day) >= kNowInit.day));
+    if (hasFreshCache && !liveToeDays) {
       liveToeDays = fbCache.days;
       updateProviderBatteries();
       if (activeProvider === "toe") {
